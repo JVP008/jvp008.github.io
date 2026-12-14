@@ -1,31 +1,53 @@
 (function () {
   const container = document.querySelector(".container");
   const btn = document.getElementById("theme-toggle");
+  const root = document.documentElement;
+  let themeTransitionTimer = null;
 
   function isDarkMode() {
-    return (
-      document.documentElement.classList.contains("dark") ||
-      document.body.classList.contains("dark")
-    );
+    return root.classList.contains("dark");
   }
 
-  function applyTheme(dark) {
-    document.documentElement.classList.toggle("dark", dark);
-    document.body.classList.toggle("dark", dark);
+  function getStoredThemeDark() {
+    try {
+      return localStorage.getItem("theme") === "dark";
+    } catch (_e) {
+      // Ignore localStorage errors in private browsing/iframe sandboxing
+      return isDarkMode();
+    }
   }
 
-  let storedTheme = null;
-  try {
-    storedTheme = localStorage.getItem("theme");
-  } catch (_e) {
-    // Ignore localStorage errors in private browsing/iframe sandboxing
+  function applyTheme(dark, withTransition) {
+    if (themeTransitionTimer) {
+      clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = null;
+    }
+
+    if (withTransition) {
+      root.classList.remove("no-theme-transition");
+      root.classList.add("theme-transition");
+      root.classList.toggle("dark", dark);
+      document.body.classList.toggle("dark", dark);
+      themeTransitionTimer = setTimeout(function () {
+        root.classList.remove("theme-transition");
+        themeTransitionTimer = null;
+      }, 350);
+    } else {
+      root.classList.remove("theme-transition");
+      root.classList.add("no-theme-transition");
+      root.classList.toggle("dark", dark);
+      document.body.classList.toggle("dark", dark);
+      void root.offsetHeight;
+      root.classList.remove("no-theme-transition");
+    }
   }
-  applyTheme(storedTheme === "dark");
+
+  applyTheme(getStoredThemeDark(), false);
 
   if (btn) {
     btn.addEventListener("click", function () {
       const nextDark = !isDarkMode();
-      applyTheme(nextDark);
+      applyTheme(nextDark, true);
       try {
         localStorage.setItem("theme", nextDark ? "dark" : "light");
       } catch (_e) {
@@ -36,6 +58,29 @@
       );
     });
   }
+
+  window.addEventListener("pageshow", function () {
+    const shouldBeDark = getStoredThemeDark();
+    if (
+      shouldBeDark !== isDarkMode() ||
+      shouldBeDark !== document.body.classList.contains("dark")
+    ) {
+      applyTheme(shouldBeDark, false);
+      window.dispatchEvent(
+        new CustomEvent("themechange", { detail: { dark: shouldBeDark } }),
+      );
+    }
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === "theme") {
+      const nextDark = e.newValue === "dark";
+      applyTheme(nextDark, false);
+      window.dispatchEvent(
+        new CustomEvent("themechange", { detail: { dark: nextDark } }),
+      );
+    }
+  });
 
   // Container Resizer Logic
   if (container) {

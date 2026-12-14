@@ -285,7 +285,6 @@ function renderHead({ title, description, hasMath }) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(title)} — ${SITE_AUTHOR}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <link rel="stylesheet" href="../style.css" />${katexLink}
     <script>
       (function () {
         try {
@@ -294,7 +293,18 @@ function renderHead({ title, description, hasMath }) {
           }
         } catch (e) {}
       })();
-    </script>`;
+    </script>
+    <style>
+      html {
+        background: #fff;
+        color-scheme: light;
+      }
+      html.dark {
+        background: #1a1a1a;
+        color-scheme: dark;
+      }
+    </style>
+    <link rel="stylesheet" href="../style.css" />${katexLink}`;
 }
 
 const THEME_TOGGLE_BUTTON = `    <button
