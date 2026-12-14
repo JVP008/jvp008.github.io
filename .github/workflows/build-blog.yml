@@ -6,9 +6,8 @@ on:
       - main
     paths:
       - "blog/posts/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
+      - ".github/blog-builder/**"
+      - ".github/workflows/build-blog.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,12 +25,13 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
+          cache-dependency-path: .github/blog-builder/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install blog builder dependencies
+        run: npm --prefix .github/blog-builder ci
 
       - name: Build blog HTML from Markdown
-        run: npm run build
+        run: npm --prefix .github/blog-builder run build
 
       - name: Commit updated blog HTML if changed
         run: |

@@ -8,7 +8,7 @@ import katex from "katex";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, "..");
+const ROOT_DIR = path.resolve(__dirname, "..", "..");
 const BLOG_DIR = path.join(ROOT_DIR, "blog");
 const POSTS_DIR = path.join(BLOG_DIR, "posts");
 
