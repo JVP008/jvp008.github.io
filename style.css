@@ -10,18 +10,20 @@
 }
 
 /* ── Custom Cursor ── */
+:root {
+  --cursor-arrow-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='19' height='19' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M4.5.79v22.42l6.56-6.57h9.29L4.5.79z'/%3E%3C/svg%3E") 3 1, auto;
+  --cursor-arrow-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFF' stroke='%23000' stroke-width='2' d='M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87a.5.5 0 0 0 .35-.85L6.35 2.85a.5.5 0 0 0-.85.35Z'/%3E%3C/svg%3E") 5 3, auto;
+  --cursor-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 32 32'%3E%3Cpath fill='%23FFFFFF' stroke='%23000000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' d='M11.3,20.4c-0.3-0.4-0.6-1.1-1.2-2c-0.3-0.5-1.2-1.5-1.5-1.9c-0.2-0.4-0.2-0.6-0.1-1c0.1-0.6,0.7-1.1,1.4-1.1c0.5,0,1,0.4,1.4,0.7c0.2,0.2,0.5,0.6,0.7,0.8c0.2,0.2,0.2,0.3,0.4,0.5c0.2,0.3,0.3,0.5,0.2,0.1c-0.1-0.5-0.2-1.3-0.4-2.1c-0.1-0.6-0.2-0.7-0.3-1.1c-0.1-0.5-0.2-0.8-0.3-1.3c-0.1-0.3-0.2-1.1-0.3-1.5c-0.1-0.5-0.1-1.4,0.3-1.8c0.3-0.3,0.9-0.4,1.3-0.2c0.5,0.3,0.8,1,0.9,1.3c0.2,0.5,0.4,1.2,0.5,2c0.2,1,0.5,2.5,0.5,2.8c0-0.4-0.1-1.1,0-1.5c0.1-0.3,0.3-0.7,0.7-0.8c0.3-0.1,0.6-0.1,0.9-0.1c0.3,0.1,0.6,0.3,0.8,0.5c0.4,0.6,0.4,1.9,0.4,1.8c0.1-0.4,0.1-1.2,0.3-1.6c0.1-0.2,0.5-0.4,0.7-0.5c0.3-0.1,0.7-0.1,1,0c0.2,0,0.6,0.3,0.7,0.5c0.2,0.3,0.3,1.3,0.4,1.7c0,0.1,0.1-0.4,0.3-0.7c0.4-0.6,1.8-0.8,1.9,0.6c0,0.7,0,0.6,0,1.1c0,0.5,0,0.8,0,1.2c0,0.4-0.1,1.3-0.2,1.7c-0.1,0.3-0.4,1-0.7,1.4c0,0-1.1,1.2-1.2,1.8c-0.1,0.6-0.1,0.6-0.1,1c0,0.4,0.1,0.9,0.1,0.9s-0.8,0.1-1.2,0c-0.4-0.1-0.9-0.8-1-1.1c-0.2-0.3-0.5-0.3-0.7,0c-0.2,0.4-0.7,1.1-1.1,1.1c-0.7,0.1-2.1,0-3.1,0c0,0,0.2-1-0.2-1.4c-0.3-0.3-0.8-0.8-1.1-1.1L11.3,20.4z'/%3E%3Cline fill='none' stroke='%23000000' stroke-width='1' stroke-linecap='round' x1='19.6' y1='20.7' x2='19.6' y2='17.3'/%3E%3Cline fill='none' stroke='%23000000' stroke-width='1' stroke-linecap='round' x1='17.6' y1='20.7' x2='17.5' y2='17.3'/%3E%3Cline fill='none' stroke='%23000000' stroke-width='1' stroke-linecap='round' x1='15.6' y1='17.3' x2='15.6' y2='20.7'/%3E%3C/svg%3E") 9 6, pointer;
+}
+
 html,
 body {
-  cursor:
-    url("arrowhead.svg") 3 1,
-    auto;
+  cursor: var(--cursor-arrow-light);
 }
 
 html.dark,
 body.dark {
-  cursor:
-    url("arrowhead-rounded-outline.svg") 5 3,
-    auto;
+  cursor: var(--cursor-arrow-dark);
 }
 
 a,
@@ -29,10 +31,15 @@ button,
 [role="button"],
 input[type="submit"],
 input[type="button"],
-label {
-  cursor:
-    url("hand-pointer.svg") 8 1,
-    pointer !important;
+.mt-cell,
+.gh-cell {
+  cursor: var(--cursor-hand) !important;
+}
+
+a *,
+button *,
+[role="button"] * {
+  cursor: inherit;
 }
 
 /* ── Base (light mode) ── */
@@ -436,16 +443,19 @@ body.dark .handwritten-annotation {
   display: block;
 }
 
-/* ── Blog Content Images (code screenshots) ── */
-.blog-img {
+/* ── Blog Content Images (code screenshots & inline markdown images) ── */
+.blog-img,
+article img:not(.blog-hero-img) {
   display: block;
   max-width: 100%;
+  height: auto;
   margin: 20px auto;
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
 }
 
-body.dark .blog-img {
+body.dark .blog-img,
+body.dark article img:not(.blog-hero-img) {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 
@@ -536,11 +546,24 @@ body.dark .blog-note {
   color: #e0d8b0;
 }
 
-/* ── Blog Section Heading ── */
-.blog-section-title {
+/* ── Blog Section Headings (universal for Markdown) ── */
+.blog-section-title,
+article h2 {
   font-size: 1.25em;
   margin-top: 32px;
   margin-bottom: 12px;
+}
+
+article h3 {
+  font-size: 1.1em;
+  margin-top: 24px;
+  margin-bottom: 10px;
+}
+
+article h4 {
+  font-size: 1em;
+  margin-top: 18px;
+  margin-bottom: 8px;
 }
 
 /* ── Blog Ordered Steps ── */
@@ -553,7 +576,7 @@ article ol li {
   margin-bottom: 6px;
 }
 
-/* ── Blog "What we used" list ── */
+/* ── Blog Lists ── */
 article ul {
   margin-left: 20px;
   margin-bottom: 14px;
@@ -561,6 +584,288 @@ article ul {
 
 article ul li {
   margin-bottom: 4px;
+}
+
+/* ── Blog Blockquotes (universal callouts from Markdown > ...) ── */
+article blockquote {
+  background-color: #fffde7;
+  border-left: 4px solid #f9a825;
+  padding: 14px 18px;
+  margin: 20px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.93em;
+  line-height: 1.55;
+}
+
+article blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+article blockquote.blog-note-tip {
+  background-color: #eefbf3;
+  border-left-color: #2e7d32;
+}
+
+article blockquote.blog-note-warning {
+  background-color: #fff4e5;
+  border-left-color: #e65100;
+}
+
+article blockquote.blog-note-important {
+  background-color: #f3f0ff;
+  border-left-color: #5e35b1;
+}
+
+article blockquote.blog-note-summary {
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-left: 4px solid #555;
+  border-radius: 6px;
+}
+
+body.dark article blockquote {
+  background-color: #2a2617;
+  border-left-color: #ffd700;
+  color: #e0d8b0;
+}
+
+body.dark article blockquote.blog-note-tip {
+  background-color: #16261d;
+  border-left-color: #66bb6a;
+  color: #c8e6c9;
+}
+
+body.dark article blockquote.blog-note-warning {
+  background-color: #2d1e12;
+  border-left-color: #ffa726;
+  color: #ffe0b2;
+}
+
+body.dark article blockquote.blog-note-important {
+  background-color: #211a33;
+  border-left-color: #b39ddb;
+  color: #e1d5f5;
+}
+
+body.dark article blockquote.blog-note-summary {
+  background-color: #222;
+  border-color: #3a3a3a;
+  border-left-color: #888;
+  color: #d4d4d4;
+}
+
+/* ── Blog Inline Code & Code Blocks ── */
+article :not(pre) > code {
+  font-family: "Fira Code", "Roboto Mono", monospace;
+  font-size: 0.85em;
+  background-color: #f3f4f6;
+  color: #24292e;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+}
+
+body.dark article :not(pre) > code {
+  background-color: #262626;
+  color: #e5e7eb;
+  border-color: #383838;
+}
+
+.blog-code-block {
+  margin: 20px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #f8f9fa;
+}
+
+body.dark .blog-code-block {
+  border-color: #333;
+  background-color: #141414;
+}
+
+.blog-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background-color: #eef0f3;
+  border-bottom: 1px solid #ddd;
+  font-family: "Fira Code", "Roboto Mono", monospace;
+  font-size: 0.75em;
+  color: #555;
+}
+
+body.dark .blog-code-header {
+  background-color: #202020;
+  border-bottom-color: #333;
+  color: #999;
+}
+
+.blog-code-lang {
+  text-transform: lowercase;
+  font-weight: 600;
+}
+
+.code-copy-btn {
+  font-family: inherit;
+  font-size: 1em;
+  padding: 2px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.code-copy-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.code-copy-btn.copied {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+
+body.dark .code-copy-btn {
+  background-color: #2b2b2b;
+  border-color: #444;
+  color: #d4d4d4;
+}
+
+body.dark .code-copy-btn:hover {
+  background-color: #363636;
+}
+
+body.dark .code-copy-btn.copied {
+  border-color: #66bb6a;
+  color: #81c784;
+}
+
+.blog-code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: "Fira Code", "Roboto Mono", monospace;
+  font-size: 0.85em;
+  line-height: 1.55;
+}
+
+.blog-code-block pre code {
+  font-family: inherit;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+/* Syntax highlighting (light & dark) */
+.hljs-comment,
+.hljs-quote {
+  color: #6a737d;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #d73a49;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable {
+  color: #005cc5;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #032f62;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #6f42c1;
+  font-weight: 600;
+}
+
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #e36209;
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #005cc5;
+}
+
+body.dark .hljs-comment,
+body.dark .hljs-quote {
+  color: #8b949e;
+}
+
+body.dark .hljs-keyword,
+body.dark .hljs-selector-tag,
+body.dark .hljs-subst {
+  color: #ff7b72;
+}
+
+body.dark .hljs-number,
+body.dark .hljs-literal,
+body.dark .hljs-variable,
+body.dark .hljs-template-variable {
+  color: #79c0ff;
+}
+
+body.dark .hljs-string,
+body.dark .hljs-doctag {
+  color: #a5d6ff;
+}
+
+body.dark .hljs-title,
+body.dark .hljs-section,
+body.dark .hljs-selector-id {
+  color: #d2a8ff;
+}
+
+body.dark .hljs-type,
+body.dark .hljs-class .hljs-title {
+  color: #ffa657;
+}
+
+body.dark .hljs-built_in,
+body.dark .hljs-builtin-name {
+  color: #79c0ff;
+}
+
+/* ── Mermaid Diagrams & KaTeX Math ── */
+article .mermaid {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #fafafa;
+  overflow-x: auto;
+  text-align: center;
+}
+
+body.dark article .mermaid {
+  border-color: #333;
+  background-color: #1f1f1f;
+}
+
+article .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+article .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 18px 0;
 }
 
 /* ── Blog Summary Box ── */
@@ -581,6 +886,17 @@ body.dark .blog-summary {
 .blog-summary ul {
   margin-left: 18px;
   margin-bottom: 0;
+}
+
+/* ── Comments Honeypot (offscreen anti-spam) ── */
+.comment-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ── Comments Section ── */
@@ -1115,7 +1431,7 @@ body.dark .activity-card-title a {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   font-size: 13px;
   user-select: none;
-  cursor: url("arrowhead-rounded-outline.svg") 5 3, auto;
+  cursor: var(--cursor-arrow-dark);
 }
 
 body.dark .mt-card {
@@ -1148,7 +1464,7 @@ body.dark .mt-card {
   font-family: inherit;
   font-size: 13px;
   outline: none;
-  cursor: url("hand-pointer.svg") 8 1, pointer !important;
+  cursor: var(--cursor-hand) !important;
   transition: border-color 0.2s;
 }
 
@@ -1172,7 +1488,7 @@ body.dark .mt-card {
   display: flex;
   align-items: center;
   gap: 5px;
-  cursor: url("hand-pointer.svg") 8 1, pointer !important;
+  cursor: var(--cursor-hand) !important;
   transition: all 0.2s;
 }
 
@@ -1512,7 +1828,7 @@ body.dark .mt-card {
   user-select: none;
   position: relative;
   overflow: hidden;
-  cursor: url("arrowhead-rounded-outline.svg") 5 3, auto;
+  cursor: var(--cursor-arrow-dark);
 }
 
 .gh-header {
@@ -1559,7 +1875,7 @@ body.dark .mt-card {
   height: 11px;
   border-radius: 2px;
   transition: opacity 0.15s;
-  cursor: url("hand-pointer.svg") 8 1, pointer !important;
+  cursor: var(--cursor-hand) !important;
 }
 
 .gh-cell:hover {

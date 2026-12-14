@@ -3,13 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>
-      The most fundamental way to check even/odd — Jayesh Vinod Patil
-    </title>
+    <title>The most fundamental way to check even/odd — Jayesh Vinod Patil</title>
     <meta name="description" content=":)" />
     <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous" />
     <script>
-      (function() {
+      (function () {
         try {
           if (localStorage.getItem("theme") === "dark") {
             document.documentElement.classList.add("dark");
@@ -18,6 +17,7 @@
       })();
     </script>
     <script src="../blog-comments.js" defer></script>
+    <script src="blog-ui.js" defer></script>
   </head>
   <body>
     <button
@@ -81,493 +81,249 @@
         <h1 class="post-title">The most fundamental way to check even/odd</h1>
         <p class="post-date">july 2026</p>
 
-        <p>
-          What could be the most fundamental way to determine whether a number
-          is even or odd without using the modulo (%) operator?
-          <b>Bits (0/1)</b> the "language of computers," and the only thing a
-          computer TRULY understands.
-        </p>
+        <p>What could be the most fundamental way to determine whether a number is even or odd without using the modulo (%) operator? <strong>Bits (0/1)</strong> the &quot;language of computers,&quot; and the only thing a computer TRULY understands.</p>
+<p>But how!! how can we determine whether the number is odd or even using just those two digits or some combination of them ?? We will see it gradually...</p>
+<p>Let&#39;s start from scratch :<br><strong>Basics:</strong><br>Unary Means - 1<br>Binary Means - 2 (we are going to deal with this one)<br>Triplet Means - 3 ....</p>
+<p><strong>Definition of Binary System:</strong><br>even 5yr old knows what a binary system is (the world has changed) :<br>The binary system is a number or counting system where, Instead of using ten digits (0–9) like we humans normally do, it uses just two: 0 and 1.<br><a href="https://en.wikipedia.org/wiki/Binary_number">Check out a more formal definition here.</a></p>
+<p><strong>Definition of odd and even :</strong></p>
+<ul>
+<li>A number is said to be <strong>even</strong> if it is <strong>perfectly</strong> divisible by 2.</li>
+<li>A number is said to be <strong>odd</strong> if it is NOT divisible by 2.</li>
+</ul>
+<hr>
+<p>Back in the school/college days we were taught that just like decimal number we can perform arithmetic operations on binary numbers as well: we can do addition, subtraction, division, multiplication and so on... Later, in programming, we also learned that binary numbers can be manipulated using bitwise operators, which work on each 0 and 1 separately i.e they operate on their individual bits. <a href="https://www.geeksforgeeks.org/dsa/introduction-to-bitwise-algorithms-data-structures-and-algorithms-tutorial/">learn more</a></p>
+<p>The table below demonstrates the AND, OR, and XOR bitwise operations.</p>
+<div class="blog-table-wrapper">
+<table class="blog-table">
+<thead>
+<tr>
+<th align="center">Decimal Value</th>
+<th align="center">A</th>
+<th align="center">B</th>
+<th align="center">C</th>
+<th align="center">AND</th>
+<th align="center">OR</th>
+<th align="center">XOR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">0</td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center">1</td>
+<td align="center">1</td>
+<td align="center">0</td>
+<td align="center">0</td>
+<td align="center">1</td>
+<td align="center">1</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+<p>Now that we have covered the basic concepts, let&#39;s see the implementation.</p>
+<h2>1] The Decimal/Common Approach:</h2>
+<p><strong>Steps :</strong></p>
+<ol>
+<li>take input from user .</li>
+<li>divide it by 2</li>
+<li>if its completely divisible by 2 (as said earlier) we return &quot;Even&quot; if its not we return &quot;Odd&quot;, as simple as that .</li>
+</ol>
+<p>Here is the python program :</p>
+<p><img src="Decimal_way.png" alt="Python program showing the decimal modulo approach to check even/odd" /></p>
+<p><strong>what we used here :</strong></p>
+<ol>
+<li>A decimal number (n)</li>
+<li>Modulo Operator (%)</li>
+<li>Divisor (2)</li>
+<li>Comparison Operator (==).</li>
+</ol>
+<blockquote class="blog-note-note">
+<p><strong>Note:</strong> <strong>Things to take care of:</strong><br>None. just make sure that you dont divide by 0. unless you enjoy crashing programs .</p>
+</blockquote>
+<hr>
+<h2>2.1] Binary/fundamental Approach:</h2>
+<p>Before talking about logic itself , lets understand how it works:<br>Its all about Observation. look at the table below did you notice something? Every EVEN number has 0 in the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>0</mn></msup></mrow><annotation encoding="application/x-tex">2^0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span></span></span></span></span></span></span></span> position and for ODD its 1.</p>
+<div class="blog-table-wrapper">
+<table class="blog-table">
+<thead>
+<tr>
+<th align="center">Decimal</th>
+<th align="center">Binary</th>
+<th align="center"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>0</mn></msup></mrow><annotation encoding="application/x-tex">2^0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span></span></span></span></span></span></span></span> Bit (LSB)</th>
+<th align="center">Even/Odd</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">0</td>
+<td align="center">0000</td>
+<td align="center"><strong>0</strong></td>
+<td align="center">Even</td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center">0001</td>
+<td align="center"><strong>1</strong></td>
+<td align="center">Odd</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center">0010</td>
+<td align="center"><strong>0</strong></td>
+<td align="center">Even</td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center">0011</td>
+<td align="center"><strong>1</strong></td>
+<td align="center">Odd</td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center">0100</td>
+<td align="center"><strong>0</strong></td>
+<td align="center">Even</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center">0101</td>
+<td align="center"><strong>1</strong></td>
+<td align="center">Odd</td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center">0110</td>
+<td align="center"><strong>0</strong></td>
+<td align="center">Even</td>
+</tr>
+<tr>
+<td align="center">7</td>
+<td align="center">0111</td>
+<td align="center"><strong>1</strong></td>
+<td align="center">Odd</td>
+</tr>
+<tr>
+<td align="center">8</td>
+<td align="center">1000</td>
+<td align="center"><strong>0</strong></td>
+<td align="center">Even</td>
+</tr>
+<tr>
+<td align="center">9</td>
+<td align="center">1001</td>
+<td align="center"><strong>1</strong></td>
+<td align="center">Odd</td>
+</tr>
+</tbody></table>
+</div>
+<p><em>I hope By now, you have probably noticed the pattern.</em></p>
+<p>so let&#39;s try to program it!!</p>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>take a number as input from user .</li>
+<li>convert that number into binary using &#39;<strong>bin()</strong>&#39; function in python and store it in variable or don&#39;t . it will return string for e.g : 4 will be equals &quot;100&quot;</li>
+<li>compare the last string character with &quot;0&quot;</li>
+<li>if the last character is &quot;0&quot; , function will return &quot;Even&quot; otherwise &quot;Odd&quot;.</li>
+</ol>
+<p>Here is the program:</p>
+<p><img src="2.1.png" alt="Python program using bin() function and negative indexing to check even/odd" /></p>
+<p><strong>what we used here :</strong></p>
+<ol>
+<li>A decimal number (n)</li>
+<li>python&#39;s inbuilt function - bin()</li>
+<li>Negative Indexing [-1]</li>
+<li>Comparison Operator (==).</li>
+</ol>
+<blockquote class="blog-note-note">
+<p><strong>Note:</strong> <strong>Things to take care of :</strong><br>Notice that we are not comparing last character/element with the 0 (integer) ; we are comparing it with &quot;0&quot; (string) if you missed that ... well, more power to you.</p>
+</blockquote>
+<hr>
+<h2>2.2] Bitwise AND (&amp;) Approach :</h2>
+<p>Earlier, we talked about bitwise operators, but Program 2.1 didn&#39;t use any of them. Well, That was just one approach. Now let&#39;s do it using bitwise AND (&amp;).</p>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>First, take a number as input from the user.</li>
+<li>perform a bitwise AND operation between the number and 1 (i.e <code>n &amp; 1</code>).</li>
+<li>If the result is 0, the last bit is 0, which means the number is Even.</li>
+<li>Otherwise, number is Odd asss simple as that.</li>
+</ol>
+<p>Here is the program:</p>
+<p><img src="2.2.png" alt="Python program using bitwise AND operator to check even/odd" /></p>
+<p><strong>Things to notice here :</strong></p>
+<ul>
+<li>We didn&#39;t convert the input to binary this time. Why? Because if we did convert it explicitly using the bin() function, it would return something like &quot;0b10101...&quot;. If we then tried to convert it into an integer directly, the program will throw an error because the string contains &quot;0b&quot; (It simply indicates that the number is in binary form).</li>
+<li><strong>Someone: &quot;What if we perform a bitwise operation on a string, for e.g, &quot;0b0101&quot; &amp; &quot;0001&quot; ?&quot;</strong><br>We can&#39;t, because, as the name suggests, it&#39;s a bitwise operator, and it does not work on strings <strong>directly</strong>. But if you know how to strip a string so that the left part (&quot;0b&quot;) and the right part (&quot;0101&quot;) get separated, then you can go that way as well by converting &quot;0101&quot; back into an integer .</li>
+</ul>
+<p><strong>What we used here :</strong></p>
+<ol>
+<li>A decimal number (n)</li>
+<li>Bitwise AND operator (&amp;)</li>
+<li>Our main character/number (1)</li>
+<li>Comparison operator (==)</li>
+</ol>
+<hr>
+<blockquote class="blog-note-summary">
+<p><strong>Summary:</strong> <strong>I&#39;m Done, here is the summary:</strong></p>
+<ul>
+<li>Even numbers have 0 at their last bit, whereas odd numbers have 1.</li>
+<li>we learnt about three methods for finding out whether the number is even or odd: modulo (%), bin()+Negative_Indexing and bitwise AND (&amp;).</li>
+<li>Out of the three techniques, the bitwise technique (n &amp; 1) seems most straightforward and atomic to ME, rest is up to you.</li>
+</ul>
+</blockquote>
+<p>Dont hesitate to DM me on linkedin.</p>
 
-        <p>
-          But how!! how can we determine whether the number is odd or even using
-          just those two digits or some combination of them ?? We will see it
-          gradually...
-        </p>
-
-        <div>
-          Let's start from scratch : <br />
-
-          <strong>Basics: </strong> <br />
-          Unary Means - 1 <br />
-          Binary Means - 2 (we are going to deal with this one)<br />
-          Triplet Means - 3 .... <br />
-          <p>
-            <strong>Definition of Binary System:</strong> <br />
-            even 5yr old knows what a binary system is (the world has changed) :
-            <br />
-            The binary system is a number or counting system where, Instead of
-            using ten digits (0–9) like we humans normally do, it uses just two:
-            0 and 1. <br />
-            <a href="https://en.wikipedia.org/wiki/Binary_number"
-              >Check out a more formal definition here.</a
-            >
-          </p>
-        </div>
-
-        <p><strong>Definition of odd and even :</strong></p>
-
-        <div>
-          <ul>
-            <li>
-              A number is said to be <b>even</b> if it is
-              <b>perfectly</b> divisible by 2.
-            </li>
-            <li>
-              A number is said to be <b>odd</b> if it is NOT divisible by 2.
-            </li>
-          </ul>
-        </div>
-        <hr />
-        <p>
-          Back in the school/college days we were taught that just like decimal
-          number we can perform arithmetic operations on binary numbers as well:
-          we can do addition, subtraction, division, multiplication and so on...
-          Later, in programming, we also learned that binary numbers can be
-          manipulated using bitwise operators,which work on each 0 and 1
-          separately i.e they operate on thier individual bits.
-          <a
-            href="https://www.geeksforgeeks.org/dsa/introduction-to-bitwise-algorithms-data-structures-and-algorithms-tutorial/"
-            >learn more</a
-          >
-        </p>
-
-        <p>
-          The table below demonstrates the AND, OR, and XOR bitwise operations.
-        </p>
-
-        <div class="blog-table-wrapper">
-          <table class="blog-table">
-            <thead>
-              <tr>
-                <th>Decimal Value</th>
-                <th>A</th>
-                <th>B</th>
-                <th>C</th>
-                <th>AND</th>
-                <th>OR</th>
-                <th>XOR</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>1</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>4</td>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>5</td>
-                <td>1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-                <td>1</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>6</td>
-                <td>1</td>
-                <td>1</td>
-                <td>0</td>
-                <td>0</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <hr />
-        <p>
-          Now that we have covered the basic concepts, let's see the
-          implementation.
-        </p>
-
-        <!-- ── 1. The Decimal Approach ── -->
-        <h2 class="blog-section-title">1] The Decimal/Common Approach:</h2>
-
-        <p><strong>Steps :</strong></p>
-        <ol>
-          <li>take input from user .</li>
-          <li>divide it by 2</li>
-          <li>
-            if its completely divisible by 2 (as said earlier) we return "Even"
-            if its not we return "Odd", as simple as that .
-          </li>
-        </ol>
-
-        <p>Here is the python program :</p>
-        <img
-          src="Decimal_way.png"
-          alt="Python program showing the decimal modulo approach to check even/odd"
-          class="blog-img"
-        />
-
-        <p><strong>what we used here :</strong></p>
-        <ol>
-          <li>A decimal number (n)</li>
-          <li>Modulo Operator (%)</li>
-          <li>Divsior (2)</li>
-          <li>Comparison Operator (==).</li>
-        </ol>
-
-        <div class="blog-note">
-          <strong>Things to take care of:</strong><br />
-          None. just make sure that you dont divide by 0. unless you enjoy
-          crashing programs .
-        </div>
-
-        <hr />
-
-        <h2 class="blog-section-title">2.1] Binary/fundamental Approach:</h2>
-
-        <p>
-          Before talking about logic itself , lets understand how it works:<br />
-          Its all about Observation. look at the image below did you notice
-          something? Every EVEN number has 0 in the 2⁰ position and for ODD its
-          1.
-        </p>
-
-        <div class="blog-table-wrapper">
-          <table class="blog-table">
-            <thead>
-              <tr>
-                <th>Decimal</th>
-                <th>Binary</th>
-                <th>2⁰ Bit (LSB)</th>
-                <th>Even/Odd</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>0</td>
-                <td>0000</td>
-                <td class="lsb-highlight">0</td>
-                <td>Even</td>
-              </tr>
-              <tr>
-                <td>1</td>
-                <td>0001</td>
-                <td class="lsb-highlight">1</td>
-                <td>Odd</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td>0010</td>
-                <td class="lsb-highlight">0</td>
-                <td>Even</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td>0011</td>
-                <td class="lsb-highlight">1</td>
-                <td>Odd</td>
-              </tr>
-              <tr>
-                <td>4</td>
-                <td>0100</td>
-                <td class="lsb-highlight">0</td>
-                <td>Even</td>
-              </tr>
-              <tr>
-                <td>5</td>
-                <td>0101</td>
-                <td class="lsb-highlight">1</td>
-                <td>Odd</td>
-              </tr>
-              <tr>
-                <td>6</td>
-                <td>0110</td>
-                <td class="lsb-highlight">0</td>
-                <td>Even</td>
-              </tr>
-              <tr>
-                <td>7</td>
-                <td>0111</td>
-                <td class="lsb-highlight">1</td>
-                <td>Odd</td>
-              </tr>
-              <tr>
-                <td>8</td>
-                <td>1000</td>
-                <td class="lsb-highlight">0</td>
-                <td>Even</td>
-              </tr>
-              <tr>
-                <td>9</td>
-                <td>1001</td>
-                <td class="lsb-highlight">1</td>
-                <td>Odd</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <i><p>I hope By now, you have probably noticed the pattern.</p></i>
-        <p>so let's try to program it!!</p>
-
-        <p><strong>Steps:</strong></p>
-        <ol>
-          <li>take a number as input from user .</li>
-          <li>
-            convert that number into binary using '<strong>bin()</strong>'
-            function in python and store it in variable or don't . it will
-            return string for e.g : 4 will be equals "100"
-          </li>
-          <li>compare the last string character with "0"</li>
-          <li>
-            if the last character is "0" , function will return "Even" otherwise
-            "Odd".
-          </li>
-        </ol>
-
-        <p>Here is the program:</p>
-        <img
-          src="2.1.png"
-          alt="Python program using bin() function and negative indexing to check even/odd"
-          class="blog-img"
-        />
-
-        <p><strong>what we used here :</strong></p>
-        <ol>
-          <li>A decimal number (n)</li>
-          <li>python's inbuilt function - bin()</li>
-          <li>Negative Indexing [-1]</li>
-          <li>Comparison Operator (==).</li>
-        </ol>
-
-        <div class="blog-note">
-          <strong>Things to take care of :</strong><br />
-          Notice that we are not comparing last character/element with the 0
-          (integer) ; we are comparing it with "0" (string) if you missed that
-          ... well, more power to you.
-        </div>
-
-        <hr />
-
-        <!-- ── 2.2 Same Same But Different ── -->
-        <h2 class="blog-section-title">2.2] Bitwise AND (&) Approach :</h2>
-
-        <p>
-          Earlier, we talked about bitwise operators, but Program 2.1 didn't use
-          any of them.Well, That was just one approach. Now let's do it using
-          bitwise AND (&amp;).
-        </p>
-
-        <p><strong>Steps:</strong></p>
-        <ol>
-          <li>First, take a number as input from the user.</li>
-          <li>
-            perform a bitwise AND operation between the number and 1 (i.e n
-            &amp; 1).
-          </li>
-          <li>
-            If the result is 0, the last bit is 0, which means the number is
-            Even.
-          </li>
-          <li>Otherwise, number is Odd asss simple as that.</li>
-        </ol>
-
-        <p>Here is the program:</p>
-        <img
-          src="2.2.png"
-          alt="Python program using bitwise AND operator to check even/odd"
-          class="blog-img"
-        />
-
-        <p><strong>Things to notice here :</strong></p>
-        <ul>
-          <li>
-            We didn't convert the input to binary this time. Why? Because if we
-            did convert it explicitly using the bin() function, it would return
-            something like "0b10101...". If we then tried to convert it into an
-            integer directly, the program will throw an error because the string
-            contains "0b" (It simply indicates that the number is in binary
-            form).
-          </li>
-          <li>
-            <strong
-              >Someone: "What if we perform a bitwise operation on a string, for
-              e.g, "0b0101" &amp; "0001" ?"</strong
-            ><br />
-            We can't, because, as the name suggests, it's a bitwise operator,
-            and it does not work on strings <b>directly</b>. But if you know how
-            to strip a string so that the left part ("0b") and the right part
-            ("0101") get separated, then you can go that way as well by
-            converting "0101" back into an integer .
-          </li>
-        </ul>
-
-        <p><strong>What we used here :</strong></p>
-        <ol>
-          <li>A decimal number (n)</li>
-          <li>Bitwise AND operator (&amp;)</li>
-          <li>Our main character/number (1)</li>
-          <li>Comparison operator (==)</li>
-        </ol>
-
-        <hr />
-
-        <!-- ── Summary ── -->
-        <div class="blog-summary">
-          <p><strong>I'm Done, here is the summary:</strong></p>
-          <ul>
-            <li>
-              Even numbers have 0 at their last bit, whereas odd numbers have 1.
-            </li>
-            <li>
-              we learnt about three methods for finding out whether the number
-              is even or odd: modulo (%), bin()+Negative_Indexing and bitwise
-              AND (&amp;).
-            </li>
-            <li>
-              Out of the three techniques, the bitwise technique (n &amp; 1)
-              seems most straightforward and atomic to ME, rest is up to you.
-            </li>
-          </ul>
-        </div>
-
-        <p>Dont hesitate to DM me on linkedin.</p>
       </article>
     </div>
-
-    <script>
-      (function () {
-        const container = document.querySelector(".container");
-
-        const btn = document.getElementById("theme-toggle");
-        let stored;
-        try {
-          stored = localStorage.getItem("theme");
-        } catch (e) {
-          // Ignore localStorage errors in private browsing/iframe sandboxing
-        }
-        if (stored === "dark") {
-          document.documentElement.classList.add("dark");
-          document.body.classList.add("dark");
-        }
-
-        if (btn) {
-          btn.addEventListener("click", function () {
-            document.documentElement.classList.toggle("dark");
-            document.body.classList.toggle("dark");
-            const isDark = document.body.classList.contains("dark");
-            try {
-              localStorage.setItem("theme", isDark ? "dark" : "light");
-            } catch (e) {
-              // Ignore localStorage errors
-            }
-          });
-        }
-
-        // Container Resizer Logic
-        const resizer = container.querySelector(".resizer-handle");
-        if (resizer) {
-          let isDragging = false;
-
-          function onStart(e) {
-            if (isDragging) return;
-            e.preventDefault();
-            isDragging = true;
-            resizer.classList.add("dragging");
-            document.body.classList.add("dragging-width");
-
-            window.addEventListener("mousemove", onMove, { passive: false });
-            window.addEventListener("mouseup", onEnd);
-            window.addEventListener("touchmove", onMove, { passive: false });
-            window.addEventListener("touchend", onEnd);
-            window.addEventListener("touchcancel", onEnd);
-          }
-
-          function onMove(e) {
-            if (!isDragging) return;
-            let clientX;
-            if (e.touches && e.touches.length > 0) {
-              clientX = e.touches[0].clientX;
-            } else {
-              clientX = e.clientX;
-            }
-
-            // Assumes .container is horizontally centered (margin: 0 auto)
-            const rect = container.getBoundingClientRect();
-            const center = rect.left + rect.width / 2;
-            let newWidth = Math.abs(clientX - center) * 2;
-
-            const minWidth = Math.min(400, window.innerWidth - 32);
-            const maxWidthLimit = window.innerWidth * 0.95;
-
-            if (newWidth < minWidth) newWidth = minWidth;
-            if (newWidth > maxWidthLimit) newWidth = maxWidthLimit;
-
-            const widthStr = `${newWidth}px`;
-            container.style.maxWidth = widthStr;
-          }
-
-          function onEnd() {
-            if (!isDragging) return;
-            isDragging = false;
-            resizer.classList.remove("dragging");
-            document.body.classList.remove("dragging-width");
-
-            window.removeEventListener("mousemove", onMove);
-            window.removeEventListener("mouseup", onEnd);
-            window.removeEventListener("touchmove", onMove);
-            window.removeEventListener("touchend", onEnd);
-            window.removeEventListener("touchcancel", onEnd);
-          }
-
-          resizer.addEventListener("mousedown", onStart);
-          resizer.addEventListener("touchstart", onStart, { passive: false });
-        }
-      })();
-    </script>
   </body>
 </html>

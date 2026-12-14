@@ -1,0 +1,46 @@
+name: Build Blog from Markdown
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "blog/posts/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build blog HTML from Markdown
+        run: npm run build
+
+      - name: Commit updated blog HTML if changed
+        run: |
+          if [ -n "$(git status --porcelain blog/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add blog/*.html
+            git commit -m "chore: rebuild blog posts from markdown"
+            git push
+          else
+            echo "No blog HTML changes to commit."
+          fi

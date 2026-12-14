@@ -1,31 +1,31 @@
 (function () {
   // ──────────────────────────────────────────────────────────
-  // CONFIGURATION: Paste your Google Apps Script Web App URL here!
-  // e.g. "https://script.google.com/macros/s/XXXXX/exec"
-  const GOOGLE_SCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbwe-Volv2L-CvhE0AESyPCSVLCginT6-R1dd6BHQwVHWtURiUr9wAYKtyCYVR7tt5xlbg/exec";
+  // Supabase REST configuration (public publishable key + RLS)
+  const SUPABASE_URL = "https://doamoyempkkgrmzsbivn.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_xuiib7Y_IOVbHClKS1_VEA_tIC_XUSN";
+  const COMMENTS_ENDPOINT = `${SUPABASE_URL}/rest/v1/comments`;
   // ──────────────────────────────────────────────────────────
 
-  // Find the container or article to insert the comment section
   const container = document.querySelector(".container");
   const article = document.querySelector("article");
   if (!container || !article) return;
 
-  // Create the comments section element
   const commentsSection = document.createElement("section");
   commentsSection.id = "comments-section";
   commentsSection.className = "comments-section";
 
-  // Derive a unique key based on the page's filename
-  const path = window.location.pathname;
-  const filename =
-    path.substring(path.lastIndexOf("/") + 1).replace(".html", "") || "index";
-  const storageKey = `comments-${filename}`;
+  // Derive a stable page key regardless of trailing .html or /
+  function getPageId() {
+    const path = window.location.pathname.replace(/\/+$/, "");
+    const lastSegment = path.substring(path.lastIndexOf("/") + 1);
+    if (!lastSegment || lastSegment === "blog") return "index";
+    return lastSegment.replace(/\.html$/i, "") || "index";
+  }
 
-  // Insert commentsSection after article
+  const pageId = getPageId();
   article.parentNode.insertBefore(commentsSection, article.nextSibling);
 
-  // Helper to escape HTML tags to prevent XSS
   function escapeHTML(str) {
     if (typeof str !== "string") return "";
     return str
@@ -36,13 +36,12 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Saved commenter name helper
   const NAME_STORAGE_KEY = "commenter_name";
 
   function getSavedName() {
     try {
       return (localStorage.getItem(NAME_STORAGE_KEY) || "").trim();
-    } catch (e) {
+    } catch (_e) {
       return "";
     }
   }
@@ -52,7 +51,6 @@
       const clean = (name || "").trim();
       if (clean) {
         localStorage.setItem(NAME_STORAGE_KEY, clean);
-        // Sync across all name inputs on the page
         document
           .querySelectorAll("#comment-author, .reply-author-input")
           .forEach((input) => {
@@ -61,10 +59,9 @@
             }
           });
       }
-    } catch (e) {}
+    } catch (_e) {}
   }
 
-  // Real-time synchronization when user types their name
   document.addEventListener("input", function (e) {
     if (
       e.target &&
@@ -75,12 +72,11 @@
       if (val) {
         try {
           localStorage.setItem(NAME_STORAGE_KEY, val);
-        } catch (err) {}
+        } catch (_err) {}
       }
     }
   });
 
-  // Helper to generate a unique commentId
   function generateCommentId() {
     return (
       "c_" +
@@ -90,7 +86,6 @@
     );
   }
 
-  // Helper to generate avatar colors dynamically
   function getAvatarColor(name) {
     let hash = 0;
     for (let i = 0; i < (name || "").length; i++) {
@@ -109,8 +104,9 @@
     return ([...parts[0]][0] + [...parts[parts.length - 1]][0]).toUpperCase();
   }
 
-  function formatDate(timestamp) {
-    const date = new Date(timestamp);
+  function formatDate(isoOrTimestamp) {
+    const date = new Date(isoOrTimestamp);
+    if (Number.isNaN(date.getTime())) return "";
     return date.toLocaleString("en-US", {
       year: "numeric",
       month: "short",
@@ -121,14 +117,13 @@
     });
   }
 
-  // Helper to manage local thread relationship cache
-  const THREAD_CACHE_KEY = `comments_threads_${filename}`;
+  const THREAD_CACHE_KEY = `comments_threads_${pageId}`;
 
   function getThreadCache() {
     try {
       const raw = localStorage.getItem(THREAD_CACHE_KEY);
       return raw ? JSON.parse(raw) : {};
-    } catch (e) {
+    } catch (_e) {
       return {};
     }
   }
@@ -139,34 +134,30 @@
       if (childId) map[childId] = parentId;
       if (signature) map[signature] = parentId;
       localStorage.setItem(THREAD_CACHE_KEY, JSON.stringify(map));
-    } catch (e) {}
+    } catch (_e) {}
   }
 
-  // Build a tree from flat comment list (group replies under their parentId)
   function buildCommentTree(flatList) {
     const commentMap = new Map();
     const rootComments = [];
     const threadCache = getThreadCache();
 
-    // Pass 1: Normalize comments, assign deterministic IDs if missing, and recover cached parentId
     flatList.forEach((comment, idx) => {
       const cleanAuthor = String(comment.author || "").trim();
       const cleanBody = String(comment.body || "").trim();
       const signature = `${cleanAuthor}_${cleanBody}`;
 
-      const commentId = comment.commentId
-        ? String(comment.commentId).trim()
-        : comment.id
-          ? String(comment.id).trim()
-          : comment.timestamp
-            ? `c_${comment.timestamp}_${cleanAuthor.replace(/\W/g, "")}`
-            : `c_row_${idx}`;
+      const rawId = comment.comment_id || comment.commentId || comment.id;
+      const commentId = rawId
+        ? String(rawId).trim()
+        : comment.timestamp
+          ? `c_${comment.timestamp}_${cleanAuthor.replace(/\W/g, "")}`
+          : `c_row_${idx}`;
 
+      const rawParent = comment.parent_id ?? comment.parentId;
       let parentId =
-        comment.parentId &&
-        comment.parentId !== "null" &&
-        comment.parentId !== "undefined"
-          ? String(comment.parentId).trim()
+        rawParent && rawParent !== "null" && rawParent !== "undefined"
+          ? String(rawParent).trim()
           : "";
 
       if (!parentId) {
@@ -177,17 +168,15 @@
         }
       }
 
-      const normalized = {
+      commentMap.set(commentId, {
         ...comment,
-        commentId: commentId,
-        parentId: parentId,
+        commentId,
+        parentId,
+        createdAt: comment.created_at || comment.timestamp,
         children: [],
-      };
-
-      commentMap.set(commentId, normalized);
+      });
     });
 
-    // Pass 2: Attach children to their parent or place in rootComments
     commentMap.forEach((comment) => {
       if (comment.parentId && commentMap.has(comment.parentId)) {
         commentMap.get(comment.parentId).children.push(comment);
@@ -199,7 +188,6 @@
     return rootComments;
   }
 
-  // Create a single comment card DOM element
   function createCommentCard(comment, isReply, onSubmitComment) {
     const card = document.createElement("div");
     card.className = "comment-card" + (isReply ? " is-reply" : "");
@@ -207,7 +195,7 @@
 
     const initials = getInitials(comment.author);
     const avatarColor = getAvatarColor(comment.author);
-    const formattedDate = formatDate(comment.timestamp);
+    const formattedDate = formatDate(comment.createdAt);
 
     const cardContent = document.createElement("div");
     cardContent.className = "comment-content";
@@ -215,12 +203,11 @@
     cardContent.innerHTML = `
       <div class="comment-header">
         <span class="comment-author">${escapeHTML(comment.author)}</span>
-        <span class="comment-date">${formattedDate}</span>
+        <span class="comment-date">${escapeHTML(formattedDate)}</span>
       </div>
       <div class="comment-body">${escapeHTML(comment.body)}</div>
     `;
 
-    // Action bar (Reply button + Expand/Collapse toggle)
     const actionsBar = document.createElement("div");
     actionsBar.className = "comment-actions";
 
@@ -238,17 +225,13 @@
       toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "reply-toggle-btn";
-      if (replyCount > 2) {
-        toggleBtn.textContent = `View replies (${replyCount})`;
-      } else {
-        toggleBtn.textContent = "Hide replies";
-      }
+      toggleBtn.textContent =
+        replyCount > 2 ? `View replies (${replyCount})` : "Hide replies";
       actionsBar.appendChild(toggleBtn);
     }
 
     cardContent.appendChild(actionsBar);
 
-    // Inline reply form container (hidden by default)
     const replyFormContainer = document.createElement("div");
     replyFormContainer.className = "reply-form-container";
     replyFormContainer.style.display = "none";
@@ -257,6 +240,10 @@
 
     replyFormContainer.innerHTML = `
       <form class="comment-form reply-form">
+        <div class="comment-honeypot" aria-hidden="true">
+          <label>Website</label>
+          <input type="text" class="reply-honeypot-input" name="website" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="comment-form-group">
           <label>Name <span class="required">*</span></label>
           <input type="text" class="reply-author-input" placeholder="Your name" required maxlength="50" value="${escapeHTML(currentSavedName)}" />
@@ -274,12 +261,14 @@
 
     cardContent.appendChild(replyFormContainer);
 
+    const honeypotInput = replyFormContainer.querySelector(
+      ".reply-honeypot-input",
+    );
     const authorInput = replyFormContainer.querySelector(".reply-author-input");
     const bodyInput = replyFormContainer.querySelector(".reply-body-input");
     const cancelBtn = replyFormContainer.querySelector(".reply-cancel-btn");
     const replyForm = replyFormContainer.querySelector("form");
 
-    // Toggle reply form visibility
     replyBtn.addEventListener("click", () => {
       const isVisible = replyFormContainer.style.display !== "none";
       if (isVisible) {
@@ -298,14 +287,18 @@
       }
     });
 
-    // Cancel reply button
     if (cancelBtn) {
       cancelBtn.addEventListener("click", () => {
         replyFormContainer.style.display = "none";
       });
     }
 
-    // Toggle replies expand / collapse
+    const repliesContainer = document.createElement("div");
+    repliesContainer.className = "comment-replies";
+    if (replyCount > 2) {
+      repliesContainer.classList.add("collapsed");
+    }
+
     if (toggleBtn) {
       toggleBtn.addEventListener("click", () => {
         const isCollapsed = repliesContainer.classList.contains("collapsed");
@@ -319,10 +312,16 @@
       });
     }
 
-    // Reply form submission
     if (replyForm) {
       replyForm.addEventListener("submit", (e) => {
         e.preventDefault();
+
+        // Honeypot spam trap: silently ignore bot submissions
+        if (honeypotInput && honeypotInput.value.trim() !== "") {
+          if (bodyInput) bodyInput.value = "";
+          replyFormContainer.style.display = "none";
+          return;
+        }
 
         const submitBtn = replyForm.querySelector(".reply-submit-btn");
         const author = authorInput ? authorInput.value.trim() : "";
@@ -341,17 +340,17 @@
         saveName(author);
 
         const replyCommentData = {
-          commentId: generateCommentId(),
-          parentId: comment.commentId,
-          author: author,
-          body: body,
-          timestamp: Date.now(),
+          comment_id: generateCommentId(),
+          parent_id: comment.commentId,
+          author,
+          body,
+          created_at: new Date().toISOString(),
         };
 
         cacheThreadReply(
-          replyCommentData.commentId,
+          replyCommentData.comment_id,
           comment.commentId,
-          `${author}_${body}`
+          `${author}_${body}`,
         );
 
         onSubmitComment(replyCommentData, submitBtn, () => {
@@ -359,13 +358,6 @@
           replyFormContainer.style.display = "none";
         });
       });
-    }
-
-    // Replies container
-    const repliesContainer = document.createElement("div");
-    repliesContainer.className = "comment-replies";
-    if (replyCount > 2) {
-      repliesContainer.classList.add("collapsed");
     }
 
     if (hasReplies) {
@@ -387,7 +379,6 @@
     return card;
   }
 
-  // Render threaded comments on the page
   function renderComments(commentsList, listContainerId, onSubmitComment) {
     const listContainer = document.getElementById(listContainerId);
     if (!listContainer) return;
@@ -414,21 +405,11 @@
     });
   }
 
-  // Setup UI elements for comments
-  function setupUI(isSetupNeeded) {
+  function setupUI() {
     const savedName = getSavedName();
 
     commentsSection.innerHTML = `
       <hr />
-      ${
-        isSetupNeeded
-          ? `
-        <div class="database-setup-alert">
-          <p><strong>Database Setup Needed!</strong> To enable comments on your live blog, please follow the steps in <code>google_sheets_setup.md</code> and paste your Web App URL in <code>blog-comments.js</code>.</p>
-        </div>
-      `
-          : ""
-      }
       <h2>Comments</h2>
       <div id="comments-list" class="comments-list">
         <p class="no-comments">Loading comments...</p>
@@ -436,6 +417,10 @@
 
       <form id="comment-form" class="comment-form">
         <h3>Leave a Comment</h3>
+        <div class="comment-honeypot" aria-hidden="true">
+          <label for="comment-website">Website</label>
+          <input type="text" id="comment-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
         <div class="comment-form-group">
           <label for="comment-author">Name <span class="required">*</span></label>
           <input type="text" id="comment-author" placeholder="Your name" required maxlength="50" value="${escapeHTML(savedName)}" />
@@ -449,220 +434,161 @@
     `;
   }
 
-  // ─── MODE 1: Setup Needed (Fallback / Local storage) ───
-  if (
-    !GOOGLE_SCRIPT_URL ||
-    GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE"
-  ) {
-    setupUI(true);
+  setupUI();
 
-    let localComments = [];
-    try {
-      const stored = localStorage.getItem(storageKey);
-      localComments = stored ? JSON.parse(stored) || [] : [];
-    } catch (e) {
-      localComments = [];
-    }
+  let activeComments = [];
 
-    function handleLocalSubmit(commentData, submitBtn, onComplete) {
-      // Check for exact duplicates
-      const isDuplicate = localComments.some(
-        (c) =>
-          c.author.toLowerCase() === commentData.author.toLowerCase() &&
-          c.body.trim() === commentData.body.trim() &&
-          (c.parentId || "") === (commentData.parentId || "")
-      );
-      if (isDuplicate) {
-        alert("You have already posted this exact comment!");
-        return;
-      }
-
-      localComments.push(commentData);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(localComments));
-      } catch (e) {}
-
-      renderComments(localComments, "comments-list", handleLocalSubmit);
-
-      if (onComplete) onComplete();
-    }
-
-    renderComments(localComments, "comments-list", handleLocalSubmit);
-
-    const commentForm = document.getElementById("comment-form");
-    if (commentForm) {
-      commentForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        const authorInput = document.getElementById("comment-author");
-        const bodyInput = document.getElementById("comment-body-input");
-        const submitBtn = document.getElementById("comment-submit-btn");
-
-        const author = authorInput ? authorInput.value.trim() : "";
-        const body = bodyInput ? bodyInput.value.trim() : "";
-
-        if (!author) {
-          if (authorInput) authorInput.focus();
-          return;
-        }
-
-        if (!body) {
-          if (bodyInput) bodyInput.focus();
-          return;
-        }
-
-        saveName(author);
-
-        const newComment = {
-          commentId: generateCommentId(),
-          parentId: "", // Top-level comment
-          author: author,
-          body: body,
-          timestamp: Date.now(),
-        };
-
-        handleLocalSubmit(newComment, submitBtn, () => {
-          if (bodyInput) bodyInput.value = "";
-        });
-      });
-    }
+  function resetSubmitBtn(submitBtn) {
+    if (!submitBtn) return;
+    submitBtn.disabled = false;
+    submitBtn.textContent =
+      submitBtn.classList && submitBtn.classList.contains("reply-submit-btn")
+        ? "Submit Reply"
+        : "Submit Comment";
   }
-  // ─── MODE 2: Active Database (Google Sheet API) ───
-  else {
-    setupUI(false);
 
-    let activeComments = [];
+  function handleActiveSubmit(commentData, submitBtn, onComplete) {
+    const isDuplicate = activeComments.some(
+      (c) =>
+        String(c.author || "")
+          .trim()
+          .toLowerCase() === commentData.author.toLowerCase() &&
+        String(c.body || "").trim() === commentData.body.trim() &&
+        String(c.parent_id || "") === String(commentData.parent_id || ""),
+    );
+    if (isDuplicate) {
+      alert("You have already posted this exact comment!");
+      return;
+    }
 
-    function handleActiveSubmit(commentData, submitBtn, onComplete) {
-      // Check for exact duplicates
-      const isDuplicate = activeComments.some(
-        (c) =>
-          c.author.toLowerCase() === commentData.author.toLowerCase() &&
-          c.body.trim() === commentData.body.trim() &&
-          (c.parentId || "") === (commentData.parentId || "")
-      );
-      if (isDuplicate) {
-        alert("You have already posted this exact comment!");
-        return;
-      }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Posting...";
+    }
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Posting...";
-      }
+    const payload = {
+      comment_id: commentData.comment_id || generateCommentId(),
+      parent_id: commentData.parent_id || null,
+      page_id: pageId,
+      author: commentData.author,
+      body: commentData.body,
+      approved: true,
+    };
 
-      const payload = {
-        pageId: filename,
-        commentId: commentData.commentId || generateCommentId(),
-        parentId: commentData.parentId || "",
-        author: commentData.author,
-        body: commentData.body,
-      };
+    fetch(COMMENTS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      },
+      body: JSON.stringify(payload),
+    })
+      .then(async (res) => {
+        if (res.status === 409) {
+          throw Object.assign(new Error("Duplicate comment"), {
+            code: "DUPLICATE",
+          });
+        }
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(`HTTP ${res.status}: ${text}`);
+        }
+        const inserted = await res.json();
+        const savedRow =
+          Array.isArray(inserted) && inserted[0]
+            ? inserted[0]
+            : { ...payload, created_at: new Date().toISOString() };
 
-      // Post to Google Sheet Web App
-      fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors", // Required to bypass CORS redirect restrictions
-        headers: {
-          "Content-Type": "text/plain",
-        },
-        body: JSON.stringify(payload),
+        activeComments.push(savedRow);
+        renderComments(activeComments, "comments-list", handleActiveSubmit);
+        if (onComplete) onComplete();
+        resetSubmitBtn(submitBtn);
       })
-        .then(() => {
-          // Instant optimistic display
-          const displayedComment = {
-            ...payload,
-            timestamp: commentData.timestamp || Date.now(),
-          };
-          activeComments.push(displayedComment);
-
-          renderComments(activeComments, "comments-list", handleActiveSubmit);
-
-          if (onComplete) onComplete();
-
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent =
-              submitBtn.classList &&
-              submitBtn.classList.contains("reply-submit-btn")
-                ? "Submit Reply"
-                : "Submit Comment";
-          }
-
-          // Fetch comments fresh from Google Sheets to confirm
-          setTimeout(fetchComments, 1500);
-        })
-        .catch((err) => {
+      .catch((err) => {
+        if (err && err.code === "DUPLICATE") {
+          alert("You have already posted this exact comment!");
+        } else {
           console.error("Failed to submit comment:", err);
           alert("Failed to submit comment. Please try again.");
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent =
-              submitBtn.classList &&
-              submitBtn.classList.contains("reply-submit-btn")
-                ? "Submit Reply"
-                : "Submit Comment";
-          }
-        });
-    }
-
-    // Fetch comments from Google Sheets
-    function fetchComments() {
-      fetch(`${GOOGLE_SCRIPT_URL}?pageId=${filename}`)
-        .then((res) => res.json())
-        .then((data) => {
-          activeComments = data || [];
-          renderComments(activeComments, "comments-list", handleActiveSubmit);
-        })
-        .catch((err) => {
-          console.error("Failed to load comments from Google Sheets:", err);
-          const listEl = document.getElementById("comments-list");
-          if (listEl) {
-            listEl.innerHTML =
-              '<p class="no-comments" style="color: #d35400;">Failed to load comments from the database.</p>';
-          }
-        });
-    }
-
-    fetchComments();
-
-    const commentForm = document.getElementById("comment-form");
-    const submitBtn = document.getElementById("comment-submit-btn");
-
-    if (commentForm) {
-      commentForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        const authorInput = document.getElementById("comment-author");
-        const bodyInput = document.getElementById("comment-body-input");
-
-        const author = authorInput ? authorInput.value.trim() : "";
-        const body = bodyInput ? bodyInput.value.trim() : "";
-
-        if (!author) {
-          if (authorInput) authorInput.focus();
-          return;
         }
-
-        if (!body) {
-          if (bodyInput) bodyInput.focus();
-          return;
-        }
-
-        saveName(author);
-
-        const newComment = {
-          commentId: generateCommentId(),
-          parentId: "", // Top-level comment
-          author: author,
-          body: body,
-          timestamp: Date.now(),
-        };
-
-        handleActiveSubmit(newComment, submitBtn, () => {
-          if (bodyInput) bodyInput.value = "";
-        });
+        resetSubmitBtn(submitBtn);
       });
-    }
+  }
+
+  function fetchComments() {
+    const url =
+      `${COMMENTS_ENDPOINT}?page_id=eq.${encodeURIComponent(pageId)}` +
+      `&approved=is.true&select=comment_id,parent_id,author,body,created_at&order=created_at.asc`;
+
+    fetch(url, {
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        activeComments = Array.isArray(data) ? data : [];
+        renderComments(activeComments, "comments-list", handleActiveSubmit);
+      })
+      .catch((err) => {
+        console.error("Failed to load comments from Supabase:", err);
+        const listEl = document.getElementById("comments-list");
+        if (listEl) {
+          listEl.innerHTML =
+            '<p class="no-comments" style="color: #d35400;">Failed to load comments from the database.</p>';
+        }
+      });
+  }
+
+  fetchComments();
+
+  const commentForm = document.getElementById("comment-form");
+  const submitBtn = document.getElementById("comment-submit-btn");
+
+  if (commentForm) {
+    commentForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const honeypotInput = document.getElementById("comment-website");
+      const authorInput = document.getElementById("comment-author");
+      const bodyInput = document.getElementById("comment-body-input");
+
+      // Honeypot spam trap: silently ignore bot submissions
+      if (honeypotInput && honeypotInput.value.trim() !== "") {
+        if (bodyInput) bodyInput.value = "";
+        return;
+      }
+
+      const author = authorInput ? authorInput.value.trim() : "";
+      const body = bodyInput ? bodyInput.value.trim() : "";
+
+      if (!author) {
+        if (authorInput) authorInput.focus();
+        return;
+      }
+
+      if (!body) {
+        if (bodyInput) bodyInput.focus();
+        return;
+      }
+
+      saveName(author);
+
+      const newComment = {
+        comment_id: generateCommentId(),
+        parent_id: null,
+        author,
+        body,
+        created_at: new Date().toISOString(),
+      };
+
+      handleActiveSubmit(newComment, submitBtn, () => {
+        if (bodyInput) bodyInput.value = "";
+      });
+    });
   }
 })();
