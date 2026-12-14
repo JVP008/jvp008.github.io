@@ -452,18 +452,32 @@ export function buildBlog({ postsDir = POSTS_DIR, outDir = BLOG_DIR } = {}) {
     .sort();
 
   const posts = [];
+  const activeSlugs = new Set();
   for (const file of files) {
     const slug = file.replace(/\.md$/i, "");
     const raw = fs.readFileSync(path.join(postsDir, file), "utf8");
     const post = renderMarkdownPost(raw, slug, { postsDir, outDir });
     if (post.draft) continue;
 
+    activeSlugs.add(slug);
     fs.writeFileSync(
       path.join(outDir, `${slug}.html`),
       renderPostHtml(post),
       "utf8",
     );
     posts.push(post);
+  }
+
+  const removed = [];
+  for (const entry of fs.readdirSync(outDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    if (!entry.name.endsWith(".html") || entry.name === "index.html") continue;
+
+    const slug = entry.name.replace(/\.html$/i, "");
+    if (!activeSlugs.has(slug)) {
+      fs.unlinkSync(path.join(outDir, entry.name));
+      removed.push(entry.name);
+    }
   }
 
   posts.sort((a, b) => b.sortTimestamp - a.sortTimestamp);
@@ -473,12 +487,14 @@ export function buildBlog({ postsDir = POSTS_DIR, outDir = BLOG_DIR } = {}) {
     "utf8",
   );
 
-  return posts;
+  return { posts, removed };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  const built = buildBlog();
+  const { posts, removed } = buildBlog();
+  const removedMsg =
+    removed.length > 0 ? `; removed stale HTML: ${removed.join(", ")}` : "";
   console.log(
-    `Built ${built.length} blog post(s): ${built.map((p) => p.slug).join(", ")}`,
+    `Built ${posts.length} blog post(s): ${posts.map((p) => p.slug).join(", ")}${removedMsg}`,
   );
 }
