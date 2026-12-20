@@ -95,7 +95,8 @@ html.dark hr {
   border-color: #444;
 }
 
-html.dark #theme-toggle {
+html.dark #theme-toggle,
+html.dark #bmc-link {
   color: #d4d4d4;
 }
 
@@ -292,6 +293,57 @@ html:not(.dark) #theme-toggle .moon-icon {
 
 html.dark #theme-toggle .sun-icon {
   display: none;
+}
+
+/* ── Buy Me a Coffee icon link ── */
+#bmc-link {
+  position: fixed;
+  top: 16px;
+  right: 60px;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+  text-decoration: none;
+  z-index: 10;
+  transition: color 0.3s ease;
+}
+
+#bmc-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+#bmc-link svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+#bmc-link .bmc-cup-body {
+  fill: transparent;
+  transition: fill 0.25s ease;
+}
+
+html:not(.dark) #bmc-link:hover {
+  color: #000;
+}
+
+html:not(.dark) #bmc-link:hover .bmc-cup-body {
+  fill: #ffdd00;
+}
+
+#bmc-link:hover svg {
+  transform: scale(1.15);
+}
+
+#bmc-link:active svg {
+  transform: scale(0.9);
 }
 
 /* ── Blog list ── */
