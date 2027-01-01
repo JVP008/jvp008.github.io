@@ -145,6 +145,7 @@
         <div class="gh-card" id="gh-card">
           <div class="gh-header">
             <select id="gh-year-select" class="mt-select" aria-label="Select GitHub Year">
+              <option value="2027">2027</option>
               <option value="2026" selected>2026</option>
               <option value="2025">2025</option>
               <option value="2024">2024</option>
@@ -224,10 +225,6 @@
         <div class="mt-card" id="mt-card">
           <div class="mt-header">
             <div class="mt-header-left">
-              <select id="mt-year-select" class="mt-select" aria-label="Select Year">
-                <option value="2026" selected>2026</option>
-                <option value="2025">2025</option>
-              </select>
               <select id="mt-theme-select" class="mt-select" aria-label="Select Theme">
                 <option value="matrix">Matrix</option>
                 <option value="cyberpunk" selected>Cyberpunk</option>
@@ -236,41 +233,44 @@
                 <option value="nord">Nord</option>
                 <option value="sakura">Sakura</option>
               </select>
-              <span class="mt-pb-badge" id="mt-pb-15" title="Highest Speed for 15s test">15s: 98 wpm</span>
-              <span class="mt-pb-badge" id="mt-pb-30" title="Highest Speed for 30s test">30s: 93 wpm</span>
-              <span class="mt-test-count" id="mt-test-count">0 tests</span>
+              <span class="mt-pb-badge" id="mt-pb-15" title="Highest speed for 15s test">15s: --</span>
+              <span class="mt-pb-badge" id="mt-pb-30" title="Highest speed for 30s test">30s: --</span>
+              <span class="mt-pb-badge" id="mt-pb-60" title="Highest speed for 60s test">60s: --</span>
             </div>
             <div class="mt-header-right">
-              <span class="mt-legend-text">less</span>
-              <div class="mt-legend-cells">
-                <span class="mt-cell mt-lvl-0"></span>
-                <span class="mt-cell mt-lvl-1"></span>
-                <span class="mt-cell mt-lvl-2"></span>
-                <span class="mt-cell mt-lvl-3"></span>
-                <span class="mt-cell mt-lvl-4"></span>
-              </div>
-              <span class="mt-legend-text">more</span>
+              <span class="mt-test-count" id="mt-test-count">loading...</span>
             </div>
           </div>
 
-          <div class="mt-grid-wrapper">
-            <div class="mt-day-labels">
-              <span>sun</span>
-              <span>mon</span>
-              <span>tue</span>
-              <span>wed</span>
-              <span>thu</span>
-              <span>fri</span>
-              <span>sat</span>
+          <div class="mt-stats-grid">
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-completed">--</span>
+              <span class="cf-stat-desc">completed tests</span>
             </div>
-            <div class="mt-grid-container">
-              <div class="mt-grid" id="mt-grid"></div>
-              <div class="mt-month-labels" id="mt-month-labels"></div>
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-started">--</span>
+              <span class="cf-stat-desc">started tests</span>
+            </div>
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-time">--</span>
+              <span class="cf-stat-desc">time typing</span>
+            </div>
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-streak">--</span>
+              <span class="cf-stat-desc">current streak</span>
+            </div>
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-max-streak">--</span>
+              <span class="cf-stat-desc">max streak</span>
+            </div>
+            <div class="cf-stat-box">
+              <span class="cf-stat-num mt-stat-num" id="mt-stat-xp">--</span>
+              <span class="cf-stat-desc">total xp</span>
             </div>
           </div>
 
           <div class="mt-footer">
-            Note: All activity data is using UTC time.
+            Live stats from Monkeytype public profile.
           </div>
         </div>
 
@@ -281,7 +281,6 @@
         <div id="gh-tooltip" class="mt-tooltip"></div>
 
         <!-- Floating Tooltip -->
-        <div id="mt-tooltip" class="mt-tooltip"></div>
       </section>
 
     </div>
@@ -441,24 +440,23 @@
           resizer.addEventListener('touchstart', onStart, { passive: false });
         }
 
-        // ── Monkeytype Activity Heatmap Logic ──
+        // ── Monkeytype Live Profile Stats Logic ──
         (function initMonkeytypeActivity() {
+          const MT_USERNAME = 'Jayeshpatil008';
+          const MT_CACHE_KEY = 'mt_profile_cache_v1';
           const cardEl = document.getElementById('mt-card');
-          const gridEl = document.getElementById('mt-grid');
-          const monthLabelsEl = document.getElementById('mt-month-labels');
-          const yearSelectEl = document.getElementById('mt-year-select');
           const themeSelectEl = document.getElementById('mt-theme-select');
           const testCountEl = document.getElementById('mt-test-count');
-          const tooltipEl = document.getElementById('mt-tooltip');
+          const pb15El = document.getElementById('mt-pb-15');
+          const pb30El = document.getElementById('mt-pb-30');
+          const pb60El = document.getElementById('mt-pb-60');
+          const completedEl = document.getElementById('mt-stat-completed');
+          const startedEl = document.getElementById('mt-stat-started');
+          const timeEl = document.getElementById('mt-stat-time');
+          const streakEl = document.getElementById('mt-stat-streak');
+          const maxStreakEl = document.getElementById('mt-stat-max-streak');
+          const xpEl = document.getElementById('mt-stat-xp');
 
-
-          const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-          const monthsShort = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-
-          let currentYear = parseInt(yearSelectEl.value, 10) || 2026;
-          let activityDataMap = {}; // "YYYY-MM-DD" => testCount
-
-          // Theme initialization
           function applyTheme(themeName) {
             if (cardEl) {
               cardEl.dataset.mtTheme = themeName;
@@ -471,10 +469,7 @@
             } catch (e) {}
           }
 
-          const pb15El = document.getElementById('mt-pb-15');
-          const pb30El = document.getElementById('mt-pb-30');
-
-          let savedTheme = 'matrix';
+          let savedTheme = 'cyberpunk';
           try {
             savedTheme = localStorage.getItem('mt_theme') || 'cyberpunk';
           } catch (e) {}
@@ -486,270 +481,106 @@
             });
           }
 
-          function updatePersonalBestsUI(pbData) {
-            let pb15 = null;
-            let pb30 = null;
-
-            if (pbData) {
-              const data15 = pbData['15'] || (pbData.data && pbData.data['15']);
-              const data30 = pbData['30'] || (pbData.data && pbData.data['30']);
-
-              if (Array.isArray(data15) && data15.length > 0) {
-                const max15 = Math.max(...data15.map(item => item.wpm || 0));
-                if (max15 > 0) pb15 = Math.round(max15);
-              }
-              if (Array.isArray(data30) && data30.length > 0) {
-                const max30 = Math.max(...data30.map(item => item.wpm || 0));
-                if (max30 > 0) pb30 = Math.round(max30);
-              }
-            }
-
-            if (pb15El) pb15El.textContent = `15s: ${pb15 ? pb15 + ' wpm' : '98 wpm'}`;
-            if (pb30El) pb30El.textContent = `30s: ${pb30 ? pb30 + ' wpm' : '93 wpm'}`;
+          function getBestEntry(list) {
+            if (!Array.isArray(list) || list.length === 0) return null;
+            return list.reduce((best, item) => {
+              if (!item || typeof item.wpm !== 'number') return best;
+              if (!best || item.wpm > best.wpm) return item;
+              return best;
+            }, null);
           }
 
-          // Mock Data Generator matching user's screenshot pattern
-          function generateMockData(year) {
-            const mockMap = {};
-            const startDate = new Date(Date.UTC(year, 0, 1));
-            const endDate = new Date(Date.UTC(year, 11, 31));
-
-            for (let d = new Date(startDate); d <= endDate; d.setUTCDate(d.getUTCDate() + 1)) {
-              const yyyy = d.getUTCFullYear();
-              const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-              const dd = String(d.getUTCDate()).padStart(2, '0');
-              const dateStr = `${yyyy}-${mm}-${dd}`;
-              const month = d.getUTCMonth();
-              const dayOfWeek = d.getUTCDay();
-
-              const hash = (d.getUTCDate() * 17 + month * 31 + dayOfWeek * 7) % 100;
-              let count = 0;
-              if (hash > 42) {
-                count = (hash % 8) + 1;
-              }
-              if ((month === 1 || month === 7 || month === 11) && hash > 20) {
-                count = Math.max(count, (hash % 10) + 1);
-              }
-              if (count > 0) {
-                mockMap[dateStr] = count;
-              }
-            }
-            return mockMap;
+          function formatDuration(seconds) {
+            if (typeof seconds !== 'number' || !isFinite(seconds) || seconds < 0) return '--';
+            const totalMinutes = Math.floor(seconds / 60);
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return `${hours}h ${mins}m`;
           }
 
-          async function fetchActivityData() {
+          function renderProfile(profile) {
+            if (!profile || typeof profile !== 'object') return;
+
+            const timePBs = (profile.personalBests && profile.personalBests.time) || {};
+            const pbEntries = [
+              { el: pb15El, label: '15s', entry: getBestEntry(timePBs['15']) },
+              { el: pb30El, label: '30s', entry: getBestEntry(timePBs['30']) },
+              { el: pb60El, label: '60s', entry: getBestEntry(timePBs['60']) }
+            ];
+
+            pbEntries.forEach(({ el, label, entry }) => {
+              if (!el) return;
+              if (entry && entry.wpm > 0) {
+                el.textContent = `${label}: ${Math.round(entry.wpm)} wpm`;
+                const accPart = typeof entry.acc === 'number' ? ` (${entry.acc.toFixed(1)}% acc)` : '';
+                el.title = `Best ${label} test: ${entry.wpm.toFixed(2)} wpm${accPart}`;
+              } else {
+                el.textContent = `${label}: --`;
+              }
+            });
+
+            const stats = profile.typingStats || {};
+            const completed = typeof stats.completedTests === 'number' ? stats.completedTests : null;
+            const started = typeof stats.startedTests === 'number' ? stats.startedTests : null;
+
+            if (testCountEl) {
+              testCountEl.textContent = completed !== null ? `${completed.toLocaleString()} tests` : '--';
+            }
+            if (completedEl) {
+              completedEl.textContent = completed !== null ? completed.toLocaleString() : '--';
+            }
+            if (startedEl) {
+              startedEl.textContent = started !== null ? started.toLocaleString() : '--';
+            }
+            if (timeEl) {
+              timeEl.textContent = formatDuration(stats.timeTyping);
+            }
+            if (streakEl) {
+              const s = typeof profile.streak === 'number' ? profile.streak : null;
+              streakEl.textContent = s !== null ? `${s} day${s === 1 ? '' : 's'}` : '--';
+            }
+            if (maxStreakEl) {
+              const ms = typeof profile.maxStreak === 'number' ? profile.maxStreak : null;
+              maxStreakEl.textContent = ms !== null ? `${ms} day${ms === 1 ? '' : 's'}` : '--';
+            }
+            if (xpEl) {
+              xpEl.textContent = typeof profile.xp === 'number' ? Math.round(profile.xp).toLocaleString() : '--';
+            }
+          }
+
+          async function fetchProfileData() {
+            let hasRendered = false;
             try {
-              const cached = localStorage.getItem('mt_data_cache');
+              const cached = localStorage.getItem(MT_CACHE_KEY);
               if (cached) {
                 const parsed = JSON.parse(cached);
-                const actObj = parsed.activity || parsed.data || parsed;
-                activityDataMap = parseMonkeytypeData(actObj, currentYear);
-                if (parsed.personalBests) updatePersonalBestsUI(parsed.personalBests);
-                renderHeatmap();
+                if (parsed && typeof parsed === 'object') {
+                  renderProfile(parsed);
+                  hasRendered = true;
+                }
               }
-            } catch(e) {}
+            } catch (e) {}
 
             try {
-              const proxyRes = await fetch('/api/monkeytype');
-              if (proxyRes.ok) {
-                const proxyJson = await proxyRes.json();
-                if (proxyJson) {
-                  try { localStorage.setItem('mt_data_cache', JSON.stringify(proxyJson)); } catch(e) {}
-                  const actObj = proxyJson.activity || proxyJson.data || proxyJson;
-                  activityDataMap = parseMonkeytypeData(actObj, currentYear);
-                  if (proxyJson.personalBests) {
-                    updatePersonalBestsUI(proxyJson.personalBests);
-                  }
-                  renderHeatmap();
+              const res = await fetch(`https://api.monkeytype.com/users/${encodeURIComponent(MT_USERNAME)}/profile`);
+              if (res.ok) {
+                const json = await res.json();
+                if (json && json.data && typeof json.data === 'object') {
+                  try { localStorage.setItem(MT_CACHE_KEY, JSON.stringify(json.data)); } catch (e) {}
+                  renderProfile(json.data);
                   return;
                 }
               }
-            } catch (proxyErr) {}
-
-            // Fallback: mock data
-            activityDataMap = generateMockData(currentYear);
-            updatePersonalBestsUI(null);
-            renderHeatmap();
-          }
-
-          function parseMonkeytypeData(dataObj, year) {
-            const result = {};
-            if (!dataObj) return result;
-
-            if (dataObj.testsByDays && Array.isArray(dataObj.testsByDays) && dataObj.lastDay) {
-              const arr = dataObj.testsByDays;
-              const lastDayMs = Number(dataObj.lastDay);
-              const dayMs = 86400000;
-              const totalDays = arr.length;
-
-              for (let i = 0; i < totalDays; i++) {
-                const count = arr[i];
-                if (count !== null && count !== undefined && count > 0) {
-                  const offsetDays = totalDays - 1 - i;
-                  const cellDate = new Date(lastDayMs - offsetDays * dayMs);
-                  const yyyy = cellDate.getUTCFullYear();
-                  const mm = String(cellDate.getUTCMonth() + 1).padStart(2, '0');
-                  const dd = String(cellDate.getUTCDate()).padStart(2, '0');
-                  result[`${yyyy}-${mm}-${dd}`] = Number(count);
-                }
-              }
-              return result;
+            } catch (err) {
+              console.warn('Monkeytype public profile fetch error:', err);
             }
 
-            let targetObj = dataObj[year] || dataObj;
-
-            if (Array.isArray(targetObj)) {
-              targetObj.forEach((item) => {
-                if (typeof item === 'object' && item.timestamp) {
-                  const dateObj = new Date(Number(item.timestamp));
-                  const yyyy = dateObj.getUTCFullYear();
-                  const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-                  const dd = String(dateObj.getUTCDate()).padStart(2, '0');
-                  result[`${yyyy}-${mm}-${dd}`] = Number(item.count || item.amount || 1);
-                }
-              });
-            } else if (typeof targetObj === 'object') {
-              for (const [key, val] of Object.entries(targetObj)) {
-                if (key === 'testsByDays' || key === 'lastDay') continue;
-                let dateObj;
-                if (!isNaN(key)) {
-                  const ts = Number(key);
-                  dateObj = new Date(ts > 1e11 ? ts : ts * 1000);
-                } else {
-                  dateObj = new Date(key);
-                }
-
-                if (!isNaN(dateObj.getTime())) {
-                  const yyyy = dateObj.getUTCFullYear();
-                  const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-                  const dd = String(dateObj.getUTCDate()).padStart(2, '0');
-                  const count = typeof val === 'number' ? val : (val && val.count ? val.count : 1);
-                  result[`${yyyy}-${mm}-${dd}`] = count;
-                }
-              }
-            }
-            return result;
-          }
-
-          function renderHeatmap() {
-            gridEl.innerHTML = '';
-            monthLabelsEl.innerHTML = '';
-
-            const year = currentYear;
-            const jan1 = new Date(Date.UTC(year, 0, 1));
-            const dec31 = new Date(Date.UTC(year, 11, 31));
-
-            const startGrid = new Date(jan1);
-            startGrid.setUTCDate(startGrid.getUTCDate() - startGrid.getUTCDay());
-
-            const endGrid = new Date(dec31);
-            if (endGrid.getUTCDay() !== 6) {
-              endGrid.setUTCDate(endGrid.getUTCDate() + (6 - endGrid.getUTCDay()));
-            }
-
-            let totalTests = 0;
-            let currentColumnIdx = 0;
-            let lastMonthLabeled = -1;
-
-            const monthPositions = {};
-
-            let curr = new Date(startGrid);
-            while (curr <= endGrid) {
-              const yyyy = curr.getUTCFullYear();
-              const mm = String(curr.getUTCMonth() + 1).padStart(2, '0');
-              const dd = String(curr.getUTCDate()).padStart(2, '0');
-              const dateStr = `${yyyy}-${mm}-${dd}`;
-              const dayOfWeek = curr.getUTCDay();
-              const month = curr.getUTCMonth();
-
-              const count = (yyyy === year && activityDataMap[dateStr]) ? activityDataMap[dateStr] : 0;
-              if (yyyy === year) {
-                totalTests += count;
-              }
-
-              let lvlClass = 'mt-lvl-0';
-              if (count >= 9) lvlClass = 'mt-lvl-4';
-              else if (count >= 6) lvlClass = 'mt-lvl-3';
-              else if (count >= 3) lvlClass = 'mt-lvl-2';
-              else if (count >= 1) lvlClass = 'mt-lvl-1';
-
-              const cell = document.createElement('div');
-              cell.className = `mt-cell ${lvlClass}`;
-              cell.dataset.date = dateStr;
-              cell.dataset.count = count;
-              cell.dataset.weekday = weekdays[dayOfWeek];
-              cell.dataset.daynum = curr.getUTCDate();
-              cell.dataset.month = monthsShort[month];
-              cell.dataset.year = yyyy;
-
-              cell.addEventListener('mouseenter', showTooltip);
-              cell.addEventListener('mousemove', moveTooltip);
-              cell.addEventListener('mouseleave', hideTooltip);
-
-              gridEl.appendChild(cell);
-
-              if (yyyy === year && curr.getUTCDate() <= 7 && month !== lastMonthLabeled) {
-                if (!(month in monthPositions)) {
-                  monthPositions[month] = currentColumnIdx;
-                  lastMonthLabeled = month;
-                }
-              }
-
-              if (dayOfWeek === 6) {
-                currentColumnIdx++;
-              }
-
-              curr.setUTCDate(curr.getUTCDate() + 1);
-            }
-
-            testCountEl.textContent = `${totalTests} tests`;
-
-            for (let m = 0; m < 12; m++) {
-              if (m in monthPositions) {
-                const labelSpan = document.createElement('span');
-                labelSpan.className = 'mt-month-label';
-                labelSpan.textContent = monthsShort[m];
-                labelSpan.style.left = `${monthPositions[m] * 14}px`;
-                monthLabelsEl.appendChild(labelSpan);
-              }
+            if (!hasRendered && testCountEl) {
+              testCountEl.textContent = 'unavailable';
             }
           }
 
-          function showTooltip(e) {
-            const cell = e.currentTarget;
-            const count = parseInt(cell.dataset.count, 10);
-            const weekday = cell.dataset.weekday;
-            const daynum = cell.dataset.daynum;
-            const month = cell.dataset.month;
-            const year = cell.dataset.year;
-
-            const fullMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const mIndex = monthsShort.indexOf(month);
-            const monthFormatted = mIndex !== -1 ? fullMonths[mIndex] : month;
-
-            const countText = count === 0 ? 'No' : count;
-            const plural = count === 1 ? 'test' : 'tests';
-
-            tooltipEl.textContent = `${countText} ${plural} on ${weekday} ${daynum} ${monthFormatted} ${year}`;
-            tooltipEl.style.display = 'block';
-            moveTooltip(e);
-          }
-
-          function moveTooltip(e) {
-            tooltipEl.style.left = `${e.clientX + 12}px`;
-            tooltipEl.style.top = `${e.clientY - 34}px`;
-          }
-
-          function hideTooltip() {
-            tooltipEl.style.display = 'none';
-          }
-
-          yearSelectEl.addEventListener('change', (e) => {
-            currentYear = parseInt(e.target.value, 10);
-            fetchActivityData();
-          });
-
-          fetchActivityData();
+          fetchProfileData();
         })();
 
         // ── GitHub Activity Heatmap ──
@@ -979,16 +810,20 @@
           const monthsShort = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
           async function fetchCodeforcesData() {
+            let hasCached = false;
             try {
               const cached = localStorage.getItem('cf_data_cache');
               if (cached) {
                 const parsed = JSON.parse(cached);
-                parseAndRenderCF(parsed);
+                if (Array.isArray(parsed)) {
+                  parseAndRenderCF(parsed);
+                  hasCached = true;
+                }
               }
             } catch(e) {}
 
             try {
-              const res = await fetch(`https://codeforces.com/api/user.status?handle=${CF_HANDLE}`);
+              const res = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(CF_HANDLE)}`);
               if (res.ok) {
                 const json = await res.json();
                 if (json.status === 'OK' && Array.isArray(json.result)) {
@@ -1000,7 +835,29 @@
             } catch (e) {
               console.warn('Codeforces API fetch error:', e);
             }
-            renderDemoCFData();
+
+            if (!hasCached) {
+              parseAndRenderCF([]);
+            }
+          }
+
+          function calcMaxStreak(sortedDateStrings) {
+            let maxStreak = 0;
+            let currentStreak = 0;
+            let prevDateMs = 0;
+
+            sortedDateStrings.forEach(dateStr => {
+              const currMs = new Date(`${dateStr}T00:00:00Z`).getTime();
+              if (prevDateMs > 0 && currMs - prevDateMs === 86400000) {
+                currentStreak++;
+              } else {
+                currentStreak = 1;
+              }
+              prevDateMs = currMs;
+              if (currentStreak > maxStreak) maxStreak = currentStreak;
+            });
+
+            return maxStreak;
           }
 
           function parseAndRenderCF(submissions) {
@@ -1009,9 +866,9 @@
             const yearProblems = new Set();
             const monthProblems = new Set();
 
-            const now = new Date();
-            const yearAgoMs = now.getTime() - 365 * 86400000;
-            const monthAgoMs = now.getTime() - 30 * 86400000;
+            const nowMs = Date.now();
+            const yearAgoMs = nowMs - 365 * 86400000;
+            const monthAgoMs = nowMs - 30 * 86400000;
 
             submissions.forEach(sub => {
               if (sub.verdict === 'OK' && sub.creationTimeSeconds) {
@@ -1032,56 +889,24 @@
             });
 
             const activeDates = Object.keys(dateMap).sort();
-            let streakMax = 0;
-            let streakYear = 0;
-            let streakMonth = 0;
-            let currentStreak = 0;
+            const yearActiveDates = activeDates.filter(d => new Date(`${d}T00:00:00Z`).getTime() >= yearAgoMs);
+            const monthActiveDates = activeDates.filter(d => new Date(`${d}T00:00:00Z`).getTime() >= monthAgoMs);
 
-            let prevDateMs = 0;
-            activeDates.forEach(dateStr => {
-              const currMs = new Date(dateStr).getTime();
-              if (prevDateMs > 0 && currMs - prevDateMs === 86400000) {
-                currentStreak++;
-              } else {
-                currentStreak = 1;
-              }
-              prevDateMs = currMs;
+            const streakMax = calcMaxStreak(activeDates);
+            const streakYear = calcMaxStreak(yearActiveDates);
+            const streakMonth = calcMaxStreak(monthActiveDates);
 
-              if (currentStreak > streakMax) streakMax = currentStreak;
-              if (currMs >= yearAgoMs && currentStreak > streakYear) streakYear = currentStreak;
-              if (currMs >= monthAgoMs && currentStreak > streakMonth) streakMonth = currentStreak;
-            });
-
-            const totalSolvedAll = allTimeProblems.size || activeDates.length || 0;
-            const totalSolvedYear = yearProblems.size || (totalSolvedAll > 0 ? 1 : 0);
-            const totalSolvedMonth = monthProblems.size || (totalSolvedAll > 0 ? 1 : 0);
+            const totalSolvedAll = allTimeProblems.size;
+            const totalSolvedYear = yearProblems.size;
+            const totalSolvedMonth = monthProblems.size;
 
             solvedAllEl.textContent = `${totalSolvedAll} problem${totalSolvedAll === 1 ? '' : 's'}`;
             solvedYearEl.textContent = `${totalSolvedYear} problem${totalSolvedYear === 1 ? '' : 's'}`;
             solvedMonthEl.textContent = `${totalSolvedMonth} problem${totalSolvedMonth === 1 ? '' : 's'}`;
 
-            streakMaxEl.textContent = `${streakMax || (totalSolvedAll > 0 ? 1 : 0)} day${streakMax === 1 ? '' : 's'}`;
-            streakYearEl.textContent = `${streakYear || (totalSolvedYear > 0 ? 1 : 0)} day${streakYear === 1 ? '' : 's'}`;
-            streakMonthEl.textContent = `${streakMonth || (totalSolvedMonth > 0 ? 1 : 0)} day${streakMonth === 1 ? '' : 's'}`;
-
-            renderCFHeatmap(dateMap);
-          }
-
-          function renderDemoCFData() {
-            solvedAllEl.textContent = '1 problem';
-            solvedYearEl.textContent = '1 problem';
-            solvedMonthEl.textContent = '1 problem';
-
-            streakMaxEl.textContent = '1 day';
-            streakYearEl.textContent = '1 day';
-            streakMonthEl.textContent = '1 day';
-
-            const dateMap = {};
-            const today = new Date();
-            const yyyy = today.getUTCFullYear();
-            const mm = String(today.getUTCMonth() + 1).padStart(2, '0');
-            const dd = String(today.getUTCDate()).padStart(2, '0');
-            dateMap[`${yyyy}-${mm}-${dd}`] = 1;
+            streakMaxEl.textContent = `${streakMax} day${streakMax === 1 ? '' : 's'}`;
+            streakYearEl.textContent = `${streakYear} day${streakYear === 1 ? '' : 's'}`;
+            streakMonthEl.textContent = `${streakMonth} day${streakMonth === 1 ? '' : 's'}`;
 
             renderCFHeatmap(dateMap);
           }
@@ -1090,22 +915,18 @@
             gridEl.innerHTML = '';
             monthLabelsEl.innerHTML = '';
 
-            const today = new Date();
-            const year = today.getUTCFullYear();
-            const jan1 = new Date(Date.UTC(year, 0, 1));
-            const dec31 = new Date(Date.UTC(year, 11, 31));
+            // Rolling 53-week window ending on the Saturday on or after today (UTC)
+            // so the heatmap stays live across year boundaries (e.g. Jan 1).
+            const now = new Date();
+            const endGrid = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+            endGrid.setUTCDate(endGrid.getUTCDate() + (6 - endGrid.getUTCDay()));
 
-            const startGrid = new Date(jan1);
-            startGrid.setUTCDate(startGrid.getUTCDate() - startGrid.getUTCDay());
-
-            const endGrid = new Date(dec31);
-            if (endGrid.getUTCDay() !== 6) {
-              endGrid.setUTCDate(endGrid.getUTCDate() + (6 - endGrid.getUTCDay()));
-            }
+            const startGrid = new Date(endGrid);
+            startGrid.setUTCDate(startGrid.getUTCDate() - (53 * 7 - 1));
 
             let currentColumnIdx = 0;
-            let lastMonthLabeled = -1;
-            const monthPositions = {};
+            let lastMonthCol = -10;
+            const monthLabels = [];
 
             let curr = new Date(startGrid);
             while (curr <= endGrid) {
@@ -1139,11 +960,9 @@
 
               gridEl.appendChild(cell);
 
-              if (yyyy === year && curr.getUTCDate() <= 7 && month !== lastMonthLabeled) {
-                if (!(month in monthPositions)) {
-                  monthPositions[month] = currentColumnIdx;
-                  lastMonthLabeled = month;
-                }
+              if (curr.getUTCDate() <= 7 && (currentColumnIdx - lastMonthCol) >= 3 && currentColumnIdx <= 50) {
+                monthLabels.push({ month, col: currentColumnIdx });
+                lastMonthCol = currentColumnIdx;
               }
 
               if (dayOfWeek === 6) {
@@ -1153,15 +972,13 @@
               curr.setUTCDate(curr.getUTCDate() + 1);
             }
 
-            for (let m = 0; m < 12; m++) {
-              if (m in monthPositions) {
-                const labelSpan = document.createElement('span');
-                labelSpan.className = 'mt-month-label';
-                labelSpan.textContent = monthsShort[m];
-                labelSpan.style.left = `${monthPositions[m] * 14}px`;
-                monthLabelsEl.appendChild(labelSpan);
-              }
-            }
+            monthLabels.forEach(({ month, col }) => {
+              const labelSpan = document.createElement('span');
+              labelSpan.className = 'mt-month-label';
+              labelSpan.textContent = monthsShort[month];
+              labelSpan.style.left = `${col * 14}px`;
+              monthLabelsEl.appendChild(labelSpan);
+            });
           }
 
           function showTooltip(e) {

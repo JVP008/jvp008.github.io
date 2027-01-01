@@ -1494,7 +1494,7 @@ html.dark .activity-card-title a {
   background-color: #2c2e31;
   color: #d1d0c5;
   border-radius: 8px;
-  padding: 20px 24px 16px;
+  padding: 20px 16px 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   font-size: 13px;
   user-select: none;
@@ -1665,7 +1665,7 @@ html.dark .mt-card {
 
 .mt-grid-wrapper {
   display: flex;
-  gap: 12px;
+  gap: 6px;
   overflow-x: auto;
   padding-bottom: 8px;
 }
@@ -1687,7 +1687,7 @@ html.dark .mt-card {
   font-size: 10px;
   text-align: right;
   padding-top: 1px;
-  min-width: 52px;
+  min-width: 20px;
   flex-shrink: 0;
 }
 
@@ -2004,6 +2004,25 @@ html.dark .mt-card {
 .cf-card .mt-lvl-2 { background-color: var(--cf-lvl-2, #806f2a); }
 .cf-card .mt-lvl-3 { background-color: var(--cf-lvl-3, #b39b2e); }
 .cf-card .mt-lvl-4 { background-color: var(--cf-lvl-4, #e2b714); }
+
+.mt-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 14px 0 6px;
+  border-top: 1px solid #3c3e42;
+}
+
+@media (max-width: 600px) {
+  .mt-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+.mt-card .mt-stat-num {
+  color: var(--mt-accent, #da3363);
+}
 
 .cf-stats-grid {
   display: grid;
