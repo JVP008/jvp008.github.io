@@ -537,8 +537,6 @@
             return mockMap;
           }
 
-          const APE_KEY = 'NmE3MzI2NWExNjNiZTg3YjBhZjc5MzBiLkVTQno2VXliMHQ1M25JeEc4MHJyczBHT3RWNk4tT1RM';
-
           async function fetchActivityData() {
             try {
               const cached = localStorage.getItem('mt_data_cache');
@@ -567,37 +565,6 @@
                 }
               }
             } catch (proxyErr) {}
-
-            try {
-              const [actRes, pbRes] = await Promise.all([
-                fetch('https://api.monkeytype.com/users/currentTestActivity', {
-                  headers: { 'Authorization': `ApeKey ${APE_KEY}` }
-                }),
-                fetch('https://api.monkeytype.com/users/personalBests?mode=time', {
-                  headers: { 'Authorization': `ApeKey ${APE_KEY}` }
-                }).catch(() => null)
-              ]);
-
-              if (actRes.ok) {
-                const json = await actRes.json();
-                const dataObj = json.data || json.testActivity || json;
-                activityDataMap = parseMonkeytypeData(dataObj, currentYear);
-
-                let pbDataObj = null;
-                if (pbRes && pbRes.ok) {
-                  const pbJson = await pbRes.json();
-                  pbDataObj = pbJson.data || pbJson;
-                  updatePersonalBestsUI(pbDataObj);
-                }
-                
-                try { localStorage.setItem('mt_data_cache', JSON.stringify({ activity: dataObj, personalBests: pbDataObj })); } catch(e) {}
-
-                renderHeatmap();
-                return;
-              }
-            } catch (err) {
-              console.warn('Monkeytype direct API fetch error:', err);
-            }
 
             // Fallback: mock data
             activityDataMap = generateMockData(currentYear);
