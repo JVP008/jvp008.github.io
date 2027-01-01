@@ -1260,9 +1260,15 @@
                 sessionHit = sessionStorage.getItem(KEY_SESSION_GUARD) === 'true';
               } catch (e) {}
 
-              var isNewDaily = (lastVisitedDate !== TODAY_STR) && !sessionHit;
+              var host = window.location.hostname;
+              var isLocalEnv = window.location.protocol === 'file:' ||
+                host === 'localhost' ||
+                host === '127.0.0.1' ||
+                host === '[::1]';
 
-              // Daily count: HIT if truly new today, otherwise read-only GET
+              var isNewDaily = !isLocalEnv && (lastVisitedDate !== TODAY_STR) && !sessionHit;
+
+              // Daily count: HIT if truly new today on live site, otherwise read-only GET
               var dailyVal = await (isNewDaily ? safeHit(API_HIT_DAILY) : safeGet(API_GET_DAILY));
 
               if (isNewDaily && dailyVal !== null) {
