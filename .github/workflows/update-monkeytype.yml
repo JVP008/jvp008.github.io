@@ -1,0 +1,89 @@
+name: Update Monkeytype Activity
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-monkeytype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch Monkeytype activity and update JSON
+        env:
+          MONKEYTYPE_APE_KEY: ${{ secrets.MONKEYTYPE_APE_KEY }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const key = (process.env.MONKEYTYPE_APE_KEY || '').trim();
+          if (!key) {
+            console.error('Missing MONKEYTYPE_APE_KEY repository secret.');
+            process.exit(1);
+          }
+
+          const res = await fetch('https://api.monkeytype.com/users/currentTestActivity', {
+            headers: { Authorization: `ApeKey ${key}` }
+          });
+
+          let payload;
+          try {
+            payload = await res.json();
+          } catch {
+            console.error(`Monkeytype API returned non-JSON response (HTTP ${res.status}).`);
+            process.exit(1);
+          }
+
+          if (!res.ok) {
+            const msg = typeof payload?.message === 'string' ? payload.message : 'Request failed';
+            console.error(`Monkeytype API error (HTTP ${res.status}): ${msg}`);
+            process.exit(1);
+          }
+
+          const data = payload?.data || payload?.testActivity || payload;
+          if (!data || !Array.isArray(data.testsByDays) || typeof data.lastDay !== 'number') {
+            console.error('Unexpected Monkeytype activity payload shape.');
+            process.exit(1);
+          }
+
+          // Store only public-facing heatmap data (no uid, email, or credentials).
+          const outDir = path.join(process.cwd(), 'data');
+          const outPath = path.join(outDir, 'monkeytype-activity.json');
+          const nextObj = {
+            lastDay: data.lastDay,
+            testsByDays: data.testsByDays.map((v) => (typeof v === 'number' && v > 0 ? v : 0))
+          };
+          const nextContent = JSON.stringify(nextObj, null, 2) + '\n';
+
+          fs.mkdirSync(outDir, { recursive: true });
+          const prevContent = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '';
+          if (prevContent === nextContent) {
+            console.log('Monkeytype activity unchanged; nothing to commit.');
+            process.exit(0);
+          }
+
+          fs.writeFileSync(outPath, nextContent, 'utf8');
+          console.log(`Updated ${outPath} (${nextObj.testsByDays.length} days).`);
+          EOF
+
+      - name: Commit and push updated activity JSON
+        run: |
+          if git diff --quiet data/monkeytype-activity.json && [ -z "$(git ls-files --others --exclude-standard data/monkeytype-activity.json)" ]; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/monkeytype-activity.json
+          git commit -m "chore: update Monkeytype activity data"
+          git push origin main

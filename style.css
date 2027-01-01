@@ -2005,6 +2005,16 @@ html.dark .mt-card {
 .cf-card .mt-lvl-3 { background-color: var(--cf-lvl-3, #b39b2e); }
 .cf-card .mt-lvl-4 { background-color: var(--cf-lvl-4, #e2b714); }
 
+.mt-legend-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mt-heatmap-section {
+  margin-bottom: 14px;
+}
+
 .mt-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

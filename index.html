@@ -238,7 +238,36 @@
               <span class="mt-pb-badge" id="mt-pb-60" title="Highest speed for 60s test">60s: --</span>
             </div>
             <div class="mt-header-right">
+              <div class="mt-legend-group" id="mt-legend-group" style="display:none;">
+                <span class="mt-legend-text">less</span>
+                <div class="mt-legend-cells">
+                  <span class="mt-cell mt-lvl-0"></span>
+                  <span class="mt-cell mt-lvl-1"></span>
+                  <span class="mt-cell mt-lvl-2"></span>
+                  <span class="mt-cell mt-lvl-3"></span>
+                  <span class="mt-cell mt-lvl-4"></span>
+                </div>
+                <span class="mt-legend-text">more</span>
+              </div>
               <span class="mt-test-count" id="mt-test-count">loading...</span>
+            </div>
+          </div>
+
+          <div class="mt-heatmap-section" id="mt-heatmap-section" style="display:none;">
+            <div class="mt-grid-wrapper">
+              <div class="mt-day-labels">
+                <span>sun</span>
+                <span>mon</span>
+                <span>tue</span>
+                <span>wed</span>
+                <span>thu</span>
+                <span>fri</span>
+                <span>sat</span>
+              </div>
+              <div class="mt-grid-container">
+                <div class="mt-grid" id="mt-grid"></div>
+                <div class="mt-month-labels" id="mt-month-labels"></div>
+              </div>
             </div>
           </div>
 
@@ -280,7 +309,8 @@
         <!-- GitHub Tooltip -->
         <div id="gh-tooltip" class="mt-tooltip"></div>
 
-        <!-- Floating Tooltip -->
+        <!-- Monkeytype Tooltip -->
+        <div id="mt-tooltip" class="mt-tooltip"></div>
       </section>
 
     </div>
@@ -456,6 +486,14 @@
           const streakEl = document.getElementById('mt-stat-streak');
           const maxStreakEl = document.getElementById('mt-stat-max-streak');
           const xpEl = document.getElementById('mt-stat-xp');
+          const heatmapSectionEl = document.getElementById('mt-heatmap-section');
+          const legendGroupEl = document.getElementById('mt-legend-group');
+          const gridEl = document.getElementById('mt-grid');
+          const monthLabelsEl = document.getElementById('mt-month-labels');
+          const tooltipEl = document.getElementById('mt-tooltip');
+          const mtWeekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          const mtMonthsShort = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+          const mtFullMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
           function applyTheme(themeName) {
             if (cardEl) {
@@ -580,7 +618,130 @@
             }
           }
 
+          function renderActivityHeatmap(activity) {
+            if (!activity || !Array.isArray(activity.testsByDays) || activity.testsByDays.length === 0 || typeof activity.lastDay !== 'number') {
+              return;
+            }
+            if (!gridEl || !monthLabelsEl) return;
+
+            const dayMs = 86400000;
+            const dateMap = {};
+            const arr = activity.testsByDays;
+            for (let i = 0; i < arr.length; i++) {
+              const count = arr[i];
+              if (typeof count === 'number' && count > 0) {
+                const offsetDays = arr.length - 1 - i;
+                const cellDate = new Date(activity.lastDay - offsetDays * dayMs);
+                const yyyy = cellDate.getUTCFullYear();
+                const mm = String(cellDate.getUTCMonth() + 1).padStart(2, '0');
+                const dd = String(cellDate.getUTCDate()).padStart(2, '0');
+                dateMap[`${yyyy}-${mm}-${dd}`] = count;
+              }
+            }
+
+            gridEl.innerHTML = '';
+            monthLabelsEl.innerHTML = '';
+
+            // Rolling 53-week window ending on the Saturday on or after today (UTC)
+            const now = new Date();
+            const endGrid = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+            endGrid.setUTCDate(endGrid.getUTCDate() + (6 - endGrid.getUTCDay()));
+
+            const startGrid = new Date(endGrid);
+            startGrid.setUTCDate(startGrid.getUTCDate() - (53 * 7 - 1));
+
+            let currentColumnIdx = 0;
+            let lastMonthCol = -10;
+            const monthLabels = [];
+
+            let curr = new Date(startGrid);
+            while (curr <= endGrid) {
+              const yyyy = curr.getUTCFullYear();
+              const mm = String(curr.getUTCMonth() + 1).padStart(2, '0');
+              const dd = String(curr.getUTCDate()).padStart(2, '0');
+              const dateStr = `${yyyy}-${mm}-${dd}`;
+              const dayOfWeek = curr.getUTCDay();
+              const month = curr.getUTCMonth();
+
+              const count = dateMap[dateStr] || 0;
+              let lvlClass = 'mt-lvl-0';
+              if (count >= 9) lvlClass = 'mt-lvl-4';
+              else if (count >= 6) lvlClass = 'mt-lvl-3';
+              else if (count >= 3) lvlClass = 'mt-lvl-2';
+              else if (count >= 1) lvlClass = 'mt-lvl-1';
+
+              const cell = document.createElement('div');
+              cell.className = `mt-cell ${lvlClass}`;
+              cell.dataset.date = dateStr;
+              cell.dataset.count = count;
+              cell.dataset.weekday = mtWeekdays[dayOfWeek];
+              cell.dataset.daynum = curr.getUTCDate();
+              cell.dataset.month = mtMonthsShort[month];
+              cell.dataset.year = yyyy;
+
+              cell.addEventListener('mouseenter', showMtTooltip);
+              cell.addEventListener('mousemove', moveMtTooltip);
+              cell.addEventListener('mouseleave', hideMtTooltip);
+
+              gridEl.appendChild(cell);
+
+              if (curr.getUTCDate() <= 7 && (currentColumnIdx - lastMonthCol) >= 3 && currentColumnIdx <= 50) {
+                monthLabels.push({ month, col: currentColumnIdx });
+                lastMonthCol = currentColumnIdx;
+              }
+
+              if (dayOfWeek === 6) currentColumnIdx++;
+              curr.setUTCDate(curr.getUTCDate() + 1);
+            }
+
+            monthLabels.forEach(({ month, col }) => {
+              const labelSpan = document.createElement('span');
+              labelSpan.className = 'mt-month-label';
+              labelSpan.textContent = mtMonthsShort[month];
+              labelSpan.style.left = `${col * 14}px`;
+              monthLabelsEl.appendChild(labelSpan);
+            });
+
+            if (heatmapSectionEl) heatmapSectionEl.style.display = 'block';
+            if (legendGroupEl) legendGroupEl.style.display = 'flex';
+          }
+
+          function showMtTooltip(e) {
+            if (!tooltipEl) return;
+            const cell = e.currentTarget;
+            const count = parseInt(cell.dataset.count, 10);
+            const mIndex = mtMonthsShort.indexOf(cell.dataset.month);
+            const monthFormatted = mIndex !== -1 ? mtFullMonths[mIndex] : cell.dataset.month;
+            const countText = count === 0 ? 'No' : count;
+            const plural = count === 1 ? 'test' : 'tests';
+            tooltipEl.textContent = `${countText} ${plural} on ${cell.dataset.weekday} ${cell.dataset.daynum} ${monthFormatted} ${cell.dataset.year}`;
+            tooltipEl.style.display = 'block';
+            moveMtTooltip(e);
+          }
+
+          function moveMtTooltip(e) {
+            if (!tooltipEl) return;
+            tooltipEl.style.left = `${e.clientX + 12}px`;
+            tooltipEl.style.top = `${e.clientY - 34}px`;
+          }
+
+          function hideMtTooltip() {
+            if (!tooltipEl) return;
+            tooltipEl.style.display = 'none';
+          }
+
+          async function fetchActivityHeatmap() {
+            try {
+              const res = await fetch('data/monkeytype-activity.json', { cache: 'no-cache' });
+              if (res.ok) {
+                const json = await res.json();
+                renderActivityHeatmap(json);
+              }
+            } catch (err) {}
+          }
+
           fetchProfileData();
+          fetchActivityHeatmap();
         })();
 
         // ── GitHub Activity Heatmap ──
