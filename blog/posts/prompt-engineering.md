@@ -3,6 +3,8 @@ title: Yelling Prompt Technique (A Breakthrough)
 date:  dec 2026
 sort_date: 2026-12-20
 description: The New Prompt Technique.
+hero: yell-image.png
+hero_alt: A skeleton yelling a stream of binary 0s, 1s, and floating cubes
 ---
 
 before we even see the new prompt technique we must first look 
